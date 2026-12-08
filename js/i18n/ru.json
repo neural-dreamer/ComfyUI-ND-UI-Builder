@@ -319,6 +319,7 @@
   "Hide": "Скрыть",
   "Hide the live preview": "Скрыть живой просмотр",
   "Hide when idle": "Скрывать в простое",
+  "Horizontal": "Горизонтально",
   "Horizontally: widgets one under another are stretched to the full width between the margins, widgets side by side are spread with equal gaps. Vertically: the top one touches the top margin, the bottom one the bottom margin, the others lie between them with equal gaps.": "По горизонтали: виджеты один под другим растягиваются на всю ширину между полями, виджеты рядом распределяются с равными промежутками. По вертикали: верхний касается верхнего поля, нижний — нижнего, остальные лежат между ними с равными промежутками.",
   "How many times to queue the workflow": "Сколько раз поставить воркфлоу в очередь",
   "How many times to queue the workflow with one click.": "Сколько раз поставить воркфлоу в очередь одним щелчком.",
@@ -528,6 +529,7 @@
   "Optional: a third colour of the gradient": "Необязательно: третий цвет градиента",
   "Or choose the mode By gap or Within margins.": "Или выберите режим «По промежутку» или «В пределах полей».",
   "Orbit (a light runs round)": "Орбита (огонёк бежит по кругу)",
+  "Orientation": "Ориентация",
   "Other": "Прочее",
   "Other nodes (a sampler uses the bridge on its model wire)": "Другие ноды (для сэмплера берётся мост на проводе его модели)",
   "Out to the page": "Вынести на страницу",
@@ -581,6 +583,8 @@
   "Project menu: save as, open": "Меню проекта: сохранить как, открыть",
   "Project opened": "Проект открыт",
   "Project saved": "Проект сохранён",
+  "H3 Reference Prompt": "H3 Промпт с референсами",
+  "No matching references": "Подходящих референсов нет",
   "Prompt": "Промпт",
   "Prompt on top": "Промпт сверху",
   "Prompts and settings on the left, the result on the right": "Промпты и настройки слева, результат справа",
@@ -937,6 +941,7 @@
   "Values": "Значения",
   "Variant": "Вариант",
   "Variant Preview": "Превью вариантов",
+  "Vertical": "Вертикально",
   "Video": "Видео",
   "Video Input": "Ввод видео",
   "Video Player": "Видеоплеер",
@@ -1016,5 +1021,14 @@
   "{n} widgets selected ({t} kinds). What they have in common is edited for all of them at once; a value that differs shows «Mixed». Align and spread them on the «Layout» tab.": "Выбрано виджетов: {n} (видов: {t}). Общее для них редактируется сразу у всех; отличающееся значение показывается как «Разные». Выравнивание и распределение — на вкладке «Раскладка».",
   "{on} of {all} on": "Включено {on} из {all}",
   "«{name}» will be removed from the templates folder.": "«{name}» будет удалён из папки шаблонов."
- }
+ },
+  "Toolbar widget width": "Ширина виджета панели",
+  "Run button width": "Ширина кнопки запуска",
+  "Run to batch gap": "Запуск → количество",
+  "Batch to Stop gap": "Количество → стоп",
+  "Stop to queue gap": "Стоп → очередь",
+  "Queue count to status gap": "Счётчик очереди → статус",
+  "Status to Clear gap": "Статус → очистить",
+  "Queue unavailable": "Не удалось загрузить очередь",
+  "Waiting": "Ожидает"
 }

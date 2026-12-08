@@ -32,7 +32,8 @@ log = logging.getLogger("NeuralDreamerUI")
 EVENT = "ndui_live_frame"
 MODE_FIRST = "first frame"
 MODE_ANIM = "animated"
-MODES = [MODE_FIRST, MODE_ANIM]
+MODE_FAST = "fast steps + final clip"
+MODES = [MODE_FIRST, MODE_ANIM, MODE_FAST]
 TINY_BUILTIN = ["auto", "latent2rgb", "taesd"]   # "taesd" is the old value: the decoder of the model from models/vae_approx
 WRAPPER_KEY = "ndui_live_bridge"
 LIVE_TYPE = "NDUI_LIVE"   # the type of the `live` pin of the bridge and of the input of the ND UI Live Preview node
@@ -357,9 +358,10 @@ class GroupPreviewer:
     def decode_latent_to_preview(self, x):
         import torch
         from PIL import Image
-        t = x[0].float()
+        t = x[0]
         if t.dim() == 4:  # (C, T, H, W): a video latent, the middle frame
             t = t[:, t.shape[1] // 2]
+        t = t.float()
         c = t.shape[0]
         n = max(1, c // 3)
         chans = [t[i * n:(i + 1) * n].mean(0) for i in range(3)] if c >= 3 else [t.mean(0)] * 3
@@ -477,6 +479,7 @@ class Run:
         self.audio_scale = 1.0
         self.rate = 0
         self.real = None
+        self.fast_preview = None
 
     def broken(self):
         # the next frames come from the rough preview
@@ -511,8 +514,14 @@ class Run:
         w, cfg = self.w, self.w.cfg
         video, audio = split_streams(x0, self.shapes)
         meta = {"bridge": w.bridge_id, "sampler": sampler, "prompt_id": prompt_id, "step": n, "steps": total}
-        prev = w.previewer()
-        if cfg.get("mode") == MODE_ANIM and getattr(video, "ndim", 0) == 5 and video.shape[2] > 1:
+        mode = cfg.get("mode")
+        if mode == MODE_FAST and n < total:
+            if self.fast_preview is None:
+                self.fast_preview = make_previewer(w.patcher.model, "latent2rgb") or GroupPreviewer()
+            prev = self.fast_preview
+        else:
+            prev = w.previewer()
+        if (mode == MODE_ANIM or (mode == MODE_FAST and n >= total)) and getattr(video, "ndim", 0) == 5 and video.shape[2] > 1:
             frames = self.frames(prev, video, int(cfg.get("max_frames", 48)), int(cfg.get("size", 384)))
             wave, rate = None, 0
             fps = float(cfg.get("fps", 24))
@@ -527,7 +536,8 @@ class Run:
                 send({**meta, "kind": "image", "mime": "image/jpeg", "url": url, "images": [url], "fps": 0, "audio": False})
                 return
         # one picture: the first frame of the first sample
-        img = prev.decode_latent_to_preview(video[0:1])
+        sample = video[:1, :, :1] if video.ndim == 5 else video[:1]
+        img = prev.decode_latent_to_preview(sample)
         url = to_jpeg(img, int(cfg.get("size", 384)))
         send({**meta, "kind": "image", "mime": "image/jpeg", "url": url, "images": [url], "fps": 0, "audio": False})
 
@@ -638,7 +648,7 @@ class NDUILiveBridge:
                 "model": ("MODEL",),
                 "tiny_vae": (tiny_choices(), {"default": "auto", "tooltip": "The small decoder for the preview. auto: the one of the model from models/vae_approx if there is one, else fast rough colours. latent2rgb: fast, rough. taesd: the old name of auto. Or a file of models/vae_approx."}),
                 "size": ("INT", {"default": 384, "min": 64, "max": 1024, "step": 32, "tooltip": "Longer side of the preview, in pixels."}),
-                "preview": (MODES, {"default": MODE_FIRST, "tooltip": "first frame: one picture. animated: a short clip of the frames being made (with the sound when an audio VAE is connected and a Viewer plays it)."}),
+                "preview": (MODES, {"default": MODE_FIRST, "tooltip": "fast steps + final clip: lightweight colour preview during sampling, selected decoder and audio on the final step. first frame: one picture. animated: a short clip of the frames being made (with the sound when an audio VAE is connected and a Viewer plays it)."}),
                 "fps": ("INT", {"default": 24, "min": 1, "max": 60, "tooltip": "Frames per second of the clip when there is no sound. With sound the clip is as long as the sound."}),
                 "interval": ("FLOAT", {"default": 1.0, "min": 0.12, "max": 30.0, "step": 0.1, "tooltip": "Seconds between two previews. The last step is always sent."}),
                 "max_frames": ("INT", {"default": 48, "min": 2, "max": 1024, "tooltip": "At most this many frames in a clip (spread evenly)."}),

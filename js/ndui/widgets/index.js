@@ -7,7 +7,7 @@
 //   mount(ctx) -> {update(), resize()?, destroy()?}        builds the DOM into ctx.body, see render.js for ctx
 import { number, slider, knob, seed, toggle } from "./inputs.js";
 import { dropdown, segmented, tabs } from "./choice.js";
-import { text, prompt } from "./text.js";
+import { text, prompt, h3refprompt } from "./text.js";
 import { panel, spoiler, heading, textblock, divider, image } from "./deco.js";
 import { generate, runto, progress, queue } from "./run.js";
 import { viewer } from "./viewer.js";
@@ -24,7 +24,7 @@ import { tabbox } from "./tabbox.js";
 import { showany } from "./showany.js";
 import { variantsel } from "./variantsel.js";
 
-export const WIDGET_LIST = [number, slider, knob, seed, text, prompt, dropdown, segmented, toggle, generate, runto, progress, queue, resolution, modelpicker, lora, lorapicker, viewer, audioplayer, videoplayer, simpleimage, imageinput, videoinput, audioinput, textout, uiscale, activity, nodeembed, showany, variantsel, panel, tabbox, spoiler, heading, textblock, divider, image, tabs];
+export const WIDGET_LIST = [number, slider, knob, seed, text, prompt, h3refprompt, dropdown, segmented, toggle, generate, runto, progress, queue, resolution, modelpicker, lora, lorapicker, viewer, audioplayer, videoplayer, simpleimage, imageinput, videoinput, audioinput, textout, uiscale, activity, nodeembed, showany, variantsel, panel, tabbox, spoiler, heading, textblock, divider, image, tabs];
 export const WIDGETS = new Map(WIDGET_LIST.map((d) => [d.type, d]));
 export const GROUPS = ["Inputs", "Run", "Results", "Layout"];
 export const defOf = (type) => WIDGETS.get(type) || null;

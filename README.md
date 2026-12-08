@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.1.2-7c5cff" alt="version 1.1.2"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
+<img src="https://img.shields.io/badge/version-1.2.0-7c5cff" alt="version 1.2.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
 </p>
 
 # ComfyUI ND UI Builder
@@ -13,6 +13,10 @@
 Build your own clean control panel for any ComfyUI workflow. Bind big, friendly widgets (a prompt box, a seed, a size picker, a Generate button, a live result window) to the parameters of the nodes, arrange them freely, and run the whole workflow from a full-window interface. The graph stays untouched underneath.
 
 ![The panel](docs/images/en/02_panel_result.webp)
+
+## New in 1.2.0
+
+Add **Run** from the top bar group for batch generation, Stop and queue management. Click the queue count for job IDs. Set both widths and each gap in the inspector. For lighter video previews choose **fast steps + final clip** on the Live Bridge. Space plays or pauses the panel video. The graph Live Preview follows its wired bridge and stops in mute or bypass mode. Panning out of view pauses playback and keeps the current frame ready for the return. Install H3 RefLoaders 1.0.1 to restore Reference Prompt highlights, @ completion and hover cards when returning to the graph. [Changelog](CHANGELOG.md)
 
 ## Video
 

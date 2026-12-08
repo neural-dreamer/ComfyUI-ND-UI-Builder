@@ -202,12 +202,19 @@ export function controlOf(node, name) {
 // does a parameter of this type fit a slot that accepts these types?
 export const fits = (accepts, ptype) => accepts.includes(ptype);
 
+export function refPromptApi(p) {
+    const ndApi = p?.node?.ndApi;
+    return p?.ptype === "STRING" && p.name === "text" && ndApi?.kind === "h3rl-ref-prompt" ? ndApi : null;
+}
+
 // the widget a parameter should get by default when the person clicks "+" next to it
 export function defaultWidgetFor(p) {
     switch (p.ptype) {
         case "INT": if (p.seed) return "seed"; return p.min != null && p.max != null && p.max - p.min <= 4096 ? "slider" : "number";
         case "FLOAT": return p.min != null && p.max != null ? "slider" : "number";
-        case "STRING": return p.multiline ? "prompt" : "text";
+        case "STRING":
+            if (refPromptApi(p)) return "h3refprompt";
+            return p.multiline ? "prompt" : "text";
         case "COMBO": return (valuesOf(p.widget, p.node).length <= 5 ? "segmented" : "dropdown");
         case "BOOLEAN": return "toggle";
         default: return null;

@@ -14,7 +14,7 @@ export const EXTRA_CSS = `
 /* generate */
 .ndk-gen{display:flex;align-items:stretch;gap:8px;height:100%;min-height:var(--ndk-ctl)}
 .ndk-gen .run{flex:1 1 auto;font-size:calc(var(--ndk-fs) + 2px);letter-spacing:.02em}
-.ndk-gen .run .spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ndk-spin .8s linear infinite}
+.ndk-gen .run .spin{flex:0 0 14px;width:14px;height:14px;box-sizing:border-box;transform-origin:center;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:ndk-spin .8s linear infinite}
 @keyframes ndk-spin{to{transform:rotate(360deg)}}
 .ndk-gen .batch{flex:0 0 auto;width:84px;height:auto}
 .ndk-gen .batch .ndk-input{text-align:center;padding:0}
@@ -161,6 +161,21 @@ export const EXTRA_CSS = `
 html.ndk-um-open .p-popover,html.ndk-um-open .p-menu,html.ndk-um-open .p-tieredmenu,html.ndk-um-open .p-select-overlay,html.ndk-um-open .p-contextmenu,html.ndk-um-open [data-reka-popper-content-wrapper],html.ndk-um-open .comfyui-popup{z-index:2147482000 !important}
 .ndk-um-tools.plated{padding:var(--tb-pad,4px);border:1px solid var(--ndk-bar-bd,var(--ndk-border-strong));border-radius:var(--ndk-bar-r,99px);background:var(--ndk-bar-bg,rgba(14,16,22,.72));-webkit-backdrop-filter:blur(var(--ndk-bar-blur,10px));backdrop-filter:blur(var(--ndk-bar-blur,10px))}
 .ndk-tb-item{display:flex;align-items:center;flex:0 0 auto;position:relative;color:var(--ndk-bar-fg,#e8eaf0)}
+.ndk-tb-item.run{width:var(--run-width);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.ndk-tb-item.run .ndk-gen,.ndk-tb-item.run .ndk-queue{gap:0}
+.ndk-tb-item.run::-webkit-scrollbar{display:none}
+.ndk-tb-item.run .ndk-btn:active{transform:none}
+.ndk-tb-item.run .ndk-gen{min-width:max-content;flex-shrink:0}
+.ndk-tb-item.run .ndk-gen .run{flex:none;min-width:0;width:var(--run-runWidth);overflow:hidden}
+.ndk-tb-item.run .ndk-gen .run span:last-child{overflow:hidden;text-overflow:ellipsis}
+.ndk-tb-item.run .ndk-gen .batch{width:48px;margin-left:var(--run-gapBatch)}
+.ndk-tb-item.run .ndk-gen .stop{margin-left:var(--run-gapStop)}
+.ndk-tb-item.run .ndk-queue{margin-left:var(--run-gapQueue);flex:1;min-width:calc(71px + var(--run-gapStatus) + var(--run-gapClear))}
+.ndk-tb-item.run .ndk-queue .txt{margin-left:var(--run-gapStatus)}
+.ndk-tb-item.run .ndk-queue .danger{flex:none;margin-left:var(--run-gapClear)}
+.ndk-tb-item.run .ndk-queue .num{cursor:pointer;border:0}
+.ndk-tb-item.run{background:var(--ndk-wbg);border-radius:var(--ndk-rm)}
+.ndk-tb-item.run .ndk-btn.primary{background:var(--tb-run-field,var(--ndk-grad-btn));color:var(--tb-run-text,var(--ndk-on-accent));border-color:var(--tb-run-border,transparent);box-shadow:var(--tb-run-shadow,var(--ndk-glow),0 1px 2px var(--ndk-shadow));backdrop-filter:blur(var(--ndk-field-blur))}
 .ndk-tb-item.sep{height:22px;justify-content:center}
 .ndk-tb-item.sep.line::after{content:"";width:var(--tb-th,1px);border-radius:2px;height:100%;background:var(--tb-bg,rgba(255,255,255,.28));opacity:.9}
 .ndk-tb-item.sep.line.has-bg::after{background:var(--tb-bg)}

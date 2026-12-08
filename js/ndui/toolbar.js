@@ -3,7 +3,10 @@
 // ND UI mode — the toolbar of the top panel: ComfyUI buttons and blocks, the memory buttons, separators.
 // One place that builds the items for the mode (live) and for the ghost of the editor (a picture); the sizes live in topbar.js.
 import { el } from "./core/dom.js";
-import { icon } from "./kit.js";
+import { applyVars, icon, tokensOf, varsFor } from "./kit.js";
+import { queueList } from "./widgets/queue_list.js";
+import { RUN_LAYOUT } from "./model.js";
+import { generate, queue } from "./widgets/run.js";
 import { freeMemory } from "./freemem.js";
 import * as comfybar from "./comfybar.js";
 import { measured } from "./topbar.js";
@@ -29,7 +32,7 @@ export function hideGrips(wrap) {
 
 /** the colours, the scale and the style of one item (the wrapper keeps them; the content is not touched) */
 export function styleItem(wrap, it, u) {
-    const k = (u.view.toolbar.scale / 100) * (it.scale / 100);
+    const k = (u.view.toolbar.scale / 100) * (it.scale / 100) * ((it.look?.scale ?? 100) / 100);
     wrap.className = `ndk-tb-item ${it.kind}`;
     wrap.dataset.id = it.id; wrap.dataset.kind = it.kind;
     wrap.dataset.style = it.kind === "unload" || it.kind === "unloadCache" ? (it.style === "flat" ? "flat" : "pill") : it.style;
@@ -60,6 +63,26 @@ function memButton(it, host) {
     return b;
 }
 
+function runButton(wrap, it, u, host, live) {
+    const look = it.look;
+    applyVars(wrap, varsFor(tokensOf(u), u.kit, look));
+    wrap.classList.add("ndk");
+    for (const [name, value] of [["field", look.field], ["text", look.text], ["border", look.border]]) {
+        if (value) wrap.style.setProperty(`--tb-run-${name}`, value);
+    }
+    if (look.shadow === false) wrap.style.setProperty("--tb-run-shadow", "none");
+    for (const [key,,def] of RUN_LAYOUT) wrap.style.setProperty("--run-" + key, (it[key] ?? def) + "px");
+    const context = {
+        body: wrap, editing: !live, tr: (key, vars) => host.tr(key, vars),
+        prop: (key) => key === "text" ? it.text || host.tr("Run") : true,
+    };
+    const button = generate.mount(context);
+    const status = queue.mount(context);
+    const list = queueList(wrap, host, live, () => varsFor(tokensOf(u), u.kit, look));
+    if (!live) wrap.querySelector("button.run").tabIndex = -1;
+    return { update() { button.update(); status.update(); list.update(); }, destroy: list.destroy };
+}
+
 /** fills the plate with the items. live: the mode (real buttons); otherwise a picture for the ghost of the editor */
 export function fillToolbar(plate, u, host, live) {
     comfybar.releaseAll(plate);
@@ -67,10 +90,12 @@ export function fillToolbar(plate, u, host, live) {
     const tb = u.view.toolbar;
     plate.classList.toggle("plated", tb.bg === "pill");
     plate.style.setProperty("--tb-pad", `${PLATE_PAD}px`);
+    const updates = [];
     for (const it of tb.items) {
         const wrap = el("div");
         styleItem(wrap, it, u);
         if (it.kind === "unload" || it.kind === "unloadCache") wrap.append(live ? memButton(it, host) : (() => { const b = el("span", "ndk-um-logobtn sw"); b.append(icon(it.kind, 17)); return b; })());
+        else if (it.kind === "run") updates.push(runButton(wrap, it, u, host, live));
         else if (it.kind === "comfy") {
             if (live) { comfybar.attach(it, wrap); hideGrips(wrap); wrap.addEventListener("nd-tb-attached", () => hideGrips(wrap)); }
             else {
@@ -83,4 +108,5 @@ export function fillToolbar(plate, u, host, live) {
         }
         plate.append(wrap);
     }
+    return { update() { updates.forEach(item => item.update()); }, destroy() { updates.forEach(item => item.destroy()); } };
 }

@@ -121,7 +121,7 @@ export function defaultUi() {
 
 // the page tabs: shown or not, on top or at the bottom, aligned left / centre / right (the old view.showTabs becomes tabs.show)
 // ---- the toolbar of the top panel in the ND UI mode ----
-export const TB_KINDS = ["comfy", "unload", "unloadCache", "sep"];
+export const TB_KINDS = ["comfy", "unload", "unloadCache", "sep", "run"];
 export const TB_STYLES = ["native", "pill", "flat"];
 export const TB_SCALE = [50, 250];
 export const SEP_W = [2, 200];
@@ -175,6 +175,15 @@ export function normalizeProgressBar(r) {
         idleHide: o.idleHide !== false,
     };
 }
+export const RUN_LAYOUT = [
+    ["width", "Toolbar widget width", 520, 300, 1800],
+    ["runWidth", "Run button width", 140, 48, 800],
+    ["gapBatch", "Run to batch gap", 8, 0, 100],
+    ["gapStop", "Batch to Stop gap", 8, 0, 100],
+    ["gapQueue", "Stop to queue gap", 12, 0, 100],
+    ["gapStatus", "Queue count to status gap", 6, 0, 100],
+    ["gapClear", "Status to Clear gap", 8, 0, 100],
+];
 function normalizeToolbar(t, old) {
     const tb = isObj(t) ? t : {};
     const seen = new Set();
@@ -193,6 +202,11 @@ function normalizeToolbar(t, old) {
             it.how = r.how === "mirror" ? "mirror" : "move";
         }
         if (r.kind === "sep") { it.w = int(r.w, 12, SEP_W[0], SEP_W[1]); it.line = r.line !== false; it.variant = r.variant === "accent" ? "accent" : "line"; it.thick = int(r.thick, 1, 1, 8); }
+        if (r.kind === "run") {
+            it.text = str(r.text, "", 60);
+            it.look = normalizeLook(r.look);
+            for (const [key, , def, lo, hi] of RUN_LAYOUT) it[key] = int(r[key] ?? def, def, lo, hi);
+        }
         it.bg = color(r.bg) || ""; it.fg = color(r.fg) || ""; it.border = color(r.border) || "";
         items.push(it);
     }

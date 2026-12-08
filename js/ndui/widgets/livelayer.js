@@ -29,13 +29,14 @@ const pill = (ic, title, fn, cls = "") => {
 export function liveLayer(ctx, root, wrapForMark, hasResult) {
     const layer = el("div", "ndk-media-main ndk-pwl"); layer.style.display = "none";
     const img = el("img", "ndk-vw-live"); img.alt = ""; img.draggable = false; img.style.display = "none";
-    const vids = [0, 1].map(() => { const v = document.createElement("video"); v.className = "ndk-vw-live vid"; v.loop = true; v.muted = true; v.playsInline = true; v.autoplay = false; v.draggable = false; v.style.display = "none"; return v; });
+    let vids = [];
+    const makeVideos = () => [0, 1].map(() => { const v = document.createElement("video"); v.className = "ndk-vw-live vid"; v.loop = true; v.muted = true; v.playsInline = true; v.autoplay = false; v.draggable = false; v.style.display = "none"; return v; });
     const badge = el("div", "ndk-live-badge"); badge.append(el("i"), document.createTextNode("LIVE"));
     const stepEl = el("div", "ndk-vw-step"); stepEl.style.display = "none";
     const bar = el("div", "ndk-live-bar"), fill = el("i"); bar.append(fill);
     const hint = el("div", "ndk-vw-hint"); hint.style.display = "none";
     const tools = el("div", "ndk-media-tools ndk-vw-tools");
-    layer.append(img, vids[0], vids[1], badge, stepEl, hint, bar);
+    layer.append(img, badge, stepEl, hint, bar);
     root.append(layer);
     // the buttons stay on the widget even while the layer is hidden (the eye brings it back); they live in their own box
     const toolBox = el("div", "ndk-pwl-tools"); toolBox.append(tools); root.append(toolBox);
@@ -52,6 +53,7 @@ export function liveLayer(ctx, root, wrapForMark, hasResult) {
     const stopClips = () => { if (!clipUrl) return; clipUrl = ""; for (const v of vids) { v.pause(); v.style.display = "none"; v.removeAttribute("src"); v.load(); } };
     const showClip = (url) => {
         if (url === clipUrl) return;
+        if (!vids.length) { vids = makeVideos(); img.after(...vids); }
         clipUrl = url;
         const back = vids[1 - front], old = vids[front];
         const swap = () => { back.removeEventListener("canplay", swap); if (clipUrl !== url) return; applySound(); back.style.display = ""; if (events.run.active) playing(back); old.style.display = "none"; old.pause(); front = 1 - front; };
@@ -131,5 +133,5 @@ export function liveLayer(ctx, root, wrapForMark, hasResult) {
         tools.classList.toggle("keep", on && !eyeOn());
         return shown || wantBusy;
     }
-    return { update, destroy() { unregister(); stopClips(); busyL?.el.remove(); } };
+    return { update, destroy() { unregister(); stopClips(); still = ""; img.removeAttribute("src"); layer.remove(); toolBox.remove(); busyL?.el.remove(); } };
 }

@@ -2,6 +2,8 @@
 // Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer)
 // ND UI widgets — text: Text (one line) and Prompt (many lines).
 import { el, icon } from "./util.js";
+import { refPromptApi } from "../sources.js";
+import { mountMentions } from "./mentions.js";
 import { attachWeightKeys } from "../textedit.js";
 
 const STR = ["STRING"];
@@ -63,21 +65,33 @@ export const prompt = {
         box.append(ta, foot);
         ctx.body.append(box);
         let last = null;
+        let mentions = null, binding = null, refApi = null;
         const stats = () => { count.textContent = ctx.prop("counter") !== false ? ctx.tr("{n} characters", { n: ta.value.length }) : ""; };
         const show = () => {
-            const v = ctx.get("value") ?? "";
+            const slot = ctx.info("value");
+            const v = slot.value ?? "";
             if (v !== last && v !== ta.value) ta.value = String(v);
             last = v;
             ta.placeholder = ctx.prop("placeholder") || "";
             ta.spellcheck = ctx.prop("spell") !== false;
             box.classList.toggle("mono", !!ctx.prop("mono"));
             stats();
+            const api = ctx.kind() === "uimode" ? refPromptApi(slot.p) : null;
+            if (api !== refApi || slot.p?.widget !== binding) {
+                mentions?.destroy();
+                refApi = api;
+                binding = slot.p?.widget;
+                mentions = api ? mountMentions(ctx, ta, api.actions) : null;
+            }
+            mentions?.update();
         };
         ta.addEventListener("input", () => { last = ta.value; ctx.set("value", ta.value); stats(); });
         attachWeightKeys(ta, () => ctx.prop("weights") !== false);
         ta.addEventListener("keydown", (e) => e.stopPropagation());
         clr.addEventListener("click", () => { ta.value = ""; last = ""; ctx.set("value", ""); show(); ta.focus(); });
         show();
-        return { update: show };
+        return { update: show, destroy() { mentions?.destroy(); } };
     },
 };
+
+export const h3refprompt = { ...prompt, type: "h3refprompt", label: "H3 Reference Prompt" };

@@ -153,6 +153,7 @@ export const divider = {
     slots: [], noLabel: true, decor: true,
     size: { w: 360, h: 12, minW: 2, minH: 2 },
     props: [
+        { id: "orientation", kind: "select", label: "Orientation", def: "auto", options: [["auto", "Auto"], ["horizontal", "Horizontal"], ["vertical", "Vertical"]] },
         { id: "variant", kind: "select", label: "Look", def: "line", options: [["line", "Line"], ["accent", "Accent glow"]] },
         { id: "thickness", kind: "int", label: "Thickness", def: 1, min: 1, max: 8 },
     ],
@@ -161,7 +162,9 @@ export const divider = {
         ctx.body.append(d);
         const show = () => {
             const s = ctx.size();
-            d.classList.toggle("v", s.h > s.w);
+            const orientation = ctx.prop("orientation");
+            const vertical = orientation === "vertical" || (orientation !== "horizontal" && s.h > s.w);
+            d.classList.toggle("v", vertical);
             d.classList.toggle("accent", ctx.prop("variant") === "accent");
             d.style.setProperty("--ndk-dth", `${Math.max(1, Math.min(8, Number(ctx.prop("thickness")) || 1))}px`);
         };

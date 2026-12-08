@@ -402,6 +402,17 @@ export const KIT_CSS = `
 .ndk-w.fill .ndk-area{flex:1 1 auto}
 .ndk-area textarea{flex:1 1 auto;min-height:0;width:100%;resize:none;padding:10px 12px;border:0;outline:0;background:transparent;color:var(--ndk-value);font:inherit;line-height:1.5}
 .ndk-area.mono textarea{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:12.5px}
+.ndk-area:has(.ndk-ref-mirror){position:relative}
+.ndk-ref-mirror{position:absolute;box-sizing:border-box;overflow:hidden;pointer-events:none;white-space:pre-wrap;overflow-wrap:break-word;color:transparent}
+.ndk-ref-mirror mark{color:transparent;border-radius:3px;background:rgba(47,125,225,.32)}
+.ndk-ref-mirror mark:is(.missing,.disabled){background:rgba(229,72,77,.32)}
+.ndk-ref-row{display:flex;flex-direction:row;align-items:center;gap:8px;padding:6px 10px;text-align:start}
+button.ndk-ref-row{background:transparent;color:inherit;border:0;font:inherit;width:100%;cursor:pointer}
+button.ndk-ref-row:is(.sel,:hover){background:var(--ndk-accent-soft)}
+.ndk-ref-row span{min-width:0;overflow-wrap:anywhere}
+.ndk-ref-row img{flex-shrink:0;width:48px;height:48px;object-fit:contain}
+.ndk-ref-hover{pointer-events:none}
+.ndk-ref-hover img{width:92px;height:92px}
 .ndk-area-foot{display:flex;align-items:center;justify-content:space-between;padding:0 6px 4px 12px;color:var(--ndk-faint);font-size:11px;min-height:22px}
 .ndk-area-foot button{border:0;background:transparent;color:var(--ndk-muted);cursor:pointer;padding:2px 6px;border-radius:var(--ndk-rs);font-size:11px}
 .ndk-area-foot button:hover{color:var(--ndk-text);background:var(--ndk-accent-soft)}
@@ -453,6 +464,7 @@ export const KIT_CSS = `
 .ndk-div::before{content:"";background:var(--ndk-border-strong);width:100%;height:var(--ndk-dth,1px);border-radius:2px}
 .ndk-div.v::before{width:var(--ndk-dth,1px);height:100%}
 .ndk-div.accent::before{background:linear-gradient(90deg,transparent,var(--ndk-accent),transparent)}
+.ndk-div.v.accent::before{background:linear-gradient(180deg,transparent,var(--ndk-accent),transparent)}
 .ndk-img{position:absolute;inset:0;border-radius:var(--ndk-rl);overflow:hidden;background:var(--ndk-s2);display:flex;align-items:center;justify-content:center;color:var(--ndk-faint)}
 .ndk-img img{width:100%;height:100%;object-fit:var(--ndk-fit,cover);display:block}
 /* the strip with the pages above the page in the node */

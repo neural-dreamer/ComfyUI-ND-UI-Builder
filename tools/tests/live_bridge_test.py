@@ -236,4 +236,16 @@ chk("light decode: 64 MB asked while it is on", asked == [64 * 1024 * 1024], str
 chk("light decode: the old estimate is back afterwards", fv.memory_used_decode(None, None) == 10 ** 10)
 # a frame that took long makes the next one wait: the cost is remembered per sampler
 chk("the cost factor is there", L.COST_FACTOR >= 2)
+# Fast sampling must never invoke the configured video/audio decoder before the last step.
+wr, full = make({"mode": L.MODE_FAST})
+run = L.Run(wr, None)
+run.fast_preview = Prev()
+latent = x((1, 24, 5, 6, 8))
+sent.clear()
+run.make_frame(latent, 12, 4, "fast", "7")
+chk("fast intermediate frame uses one temporal slice", run.fast_preview.seen == [(1, 24, 1, 6, 8)] and not full.seen)
+chk("fast intermediate frame is a JPEG", sent[-1][1]["mime"] == "image/jpeg")
+run.make_frame(latent, 12, 12, "fast", "7")
+wait_sent(2)
+chk("fast mode uses the selected decoder for the final clip", bool(full.seen) and sent[-1][1]["kind"] == "video")
 sys.exit(0 if ok else 1)

@@ -440,5 +440,5 @@ export async function stopRun() {
     try { await api.interrupt(state.run.promptId || null); } catch (e) { try { await api.interrupt(); } catch {} }
 }
 export async function clearQueue() {
-    try { await api.clearItems?.("queue"); } catch { try { await api.fetchApi("/queue", { method: "POST", body: JSON.stringify({ clear: true }) }); } catch {} }
+    try { if (api.clearItems) await api.clearItems("queue"); else await api.fetchApi("/queue", { method: "POST", body: JSON.stringify({ clear: true }) }); } catch { try { await api.fetchApi("/queue", { method: "POST", body: JSON.stringify({ clear: true }) }); } catch {} }
 }

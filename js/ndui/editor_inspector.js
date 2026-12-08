@@ -46,7 +46,7 @@ export function renderInspector(E, host) {
     if (E.rtab === "editor") { editorLookTab(E, body); body.scrollTop = prev; return; }
     const sel = E.selected();
     const tbi = !sel.length && E.tbSel ? E.ui.view.toolbar.items.find((i) => i.id === E.tbSel) : null;
-    if (tbi) toolbarItemSettings(E, body, tbi);
+    if (tbi) toolbarItemSettings(E, body, tbi, lookControls);
     else if (!sel.length) pageSettings(E, body);
     else if (sel.length === 1) widgetSettings(E, body, sel[0]);
     else multiSettings(E, body, sel);
@@ -312,7 +312,13 @@ function propRow(E, w, p) {
     const cur = w.props[p.id] ?? p.def;
     // a widget whose settings show or hide other settings or slots needs the inspector drawn again
     const wd = defOf(w.type), again = !!(wd?.props?.some((x) => x.when) || wd?.slots?.some((x) => x.when));
-    const apply = (v, light) => E.change(light ? `pp${w.id}${p.id}` : null, () => { w.props[p.id] = v; }, light ? { light: true } : again ? {} : { inspector: false });
+    const rotateDivider = w.type === "divider" && p.id === "orientation";
+    const apply = (v, light) => E.change(light ? `pp${w.id}${p.id}` : null, () => {
+        w.props[p.id] = v;
+        if (rotateDivider && ((v === "vertical" && w.w > w.h) || (v === "horizontal" && w.h > w.w))) {
+            [w.w, w.h] = [w.h, w.w];
+        }
+    }, light ? { light: true } : again || rotateDivider ? {} : { inspector: false });
     let c;
     switch (p.kind) {
         case "bool": c = toggleInput(!!cur, (v) => apply(v)); break;
@@ -467,10 +473,11 @@ function openBindPopup(E, w, s, anchor) {
 
 /* ------------------------------------------------------------------ look */
 
-function lookControls(E, b, ws) {
+function lookControls(E, b, ws, historyPrefix = "") {
     const { tr } = E;
     const w0 = ws[0], L = w0.look;
-    const all = (fn, key, light) => E.change(key, () => { for (const w of ws) fn(w.look, w); }, light ? { light: true } : { inspector: false });
+    const all = (fn, key, light) => E.change(key ? historyPrefix + key : key,
+        () => { for (const w of ws) fn(w.look); }, light ? { light: true } : { inspector: false });
     const opt = (list, none) => [["", none], ...list.map((v) => [v, tr(human(v))])];
     b.append(row(tr("Style"), selectInput(opt(STYLES, tr("As the kit")), L.style || "", (v) => all((l) => { l.style = v || null; }))));
     b.append(row(tr("Shape"), selectInput(opt(SHAPES, tr("As the kit")), L.shape || "", (v) => all((l) => { l.shape = v || null; }))));

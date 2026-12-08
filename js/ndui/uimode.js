@@ -7,7 +7,8 @@ import { icon, injectKit, applyVars, varsFor, tokensOf, over, toHex, rgba } from
 import { PageView } from "./render.js";
 import { drawTabs } from "./tabs.js";
 import { LOGO_URI } from "./logo.js";
-import { runQueue } from "./events.js";
+import { setLivePanel } from "./live_mark.js";
+import { runQueue, subscribe as subscribeEvents } from "./events.js";
 import { placeTabs, placeSave, placeUnload, sidesOf, dims, LOGO_W, logoWidth, gapOf, toolbarOn, measured } from "./topbar.js";
 import { fillToolbar } from "./toolbar.js";
 import { mountProgressBar } from "./progressbar.js";
@@ -21,6 +22,29 @@ import { app } from "../../../scripts/app.js";
 let cur = null;
 export const isUiMode = () => !!cur;
 export const currentMode = () => cur;
+
+// Capture Space before the graph's document and player shortcuts see it.
+function panelSpace(event) {
+    if (!cur || (event.code !== "Space" && event.key !== " ") ||
+        event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.isComposing) return;
+    const target = event.target;
+    event.stopImmediatePropagation();
+    const player = target.closest?.(".ndk-pl");
+    if (cur.root.contains(target) && (target.isContentEditable || target.closest?.("input, textarea, select") ||
+        (target.closest?.("button, [role=button]") && !target.closest(".big, .play")))) return;
+    event.preventDefault();
+    if (event.type !== "keydown" || event.repeat) return;
+    const available = Array.from(cur.root.querySelectorAll(".ndk-pl")).filter(p => {
+        const media = p.querySelector(".stage > video, :scope > audio");
+        if (!media?.getAttribute("src") || !p.getClientRects().length) return false;
+        const r = p.getBoundingClientRect();
+        return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+    });
+    const chosen = [player, ...available.filter(p => p.matches(":hover")), cur.lastPlayer,
+        ...available.filter(p => p.classList.contains("video")), ...available].find(p => available.includes(p));
+    chosen?.querySelector("button.play")?.click();
+}
+for (const name of ["keydown", "keyup", "keypress"]) window.addEventListener(name, panelSpace, true);
 
 const settingOf = (id, d) => { try { return app.extensionManager?.setting?.get?.(id) ?? d; } catch { return d; } };
 
@@ -65,24 +89,31 @@ export function enterUiMode(host) {
     document.documentElement.classList.add("ndk-um-open");
 
     const S = { host, root, view: null, closed: false, prevFocus: document.activeElement };
+    const rememberPlayer = e => {
+        const player = e.target.closest?.(".ndk-pl");
+        if (player) S.lastPlayer = player;
+    };
+    root.addEventListener("pointerdown", rememberPlayer, true);
+    root.addEventListener("focusin", rememberPlayer, true);
     const ui = () => host.ui;
     const tr = (s, v) => host.tr(s, v);
     const pbar = mountProgressBar(root, ui, tr);
     S.pbar = pbar;
 
-    let swShown = false, toolSig = "";
-    // the widths of the ComfyUI items change (they load late, their text changes): the tabs keep clear of the toolbar
+    let swShown = false, toolSig = "", updateTools = null;
+    const offToolEvents = subscribeEvents(() => updateTools?.update());
+    // the widths of the ComfyUI and Run items change (they load late, their text changes): the tabs keep clear of the toolbar
     const measure = () => {
         if (S.closed) return;
         let changed = false;
-        for (const w of mem.querySelectorAll(".ndk-tb-item.comfy")) {
+        for (const w of mem.querySelectorAll(":scope > .ndk-tb-item:is(.comfy,.run)")) {
             const r = w.getBoundingClientRect().width;
             if (Math.abs((measured.get(w.dataset.id) ?? 0) - r) > 1) { measured.set(w.dataset.id, r); changed = true; }
         }
         if (changed) layout();
     };
     const ro = new ResizeObserver(() => measure());
-    const watchTools = () => { ro.disconnect(); for (const w of mem.querySelectorAll(".ndk-tb-item.comfy")) ro.observe(w); requestAnimationFrame(measure); };
+    const watchTools = () => { ro.disconnect(); for (const w of mem.querySelectorAll(":scope > .ndk-tb-item:is(.comfy,.run)")) ro.observe(w); requestAnimationFrame(measure); };
     const layout = () => {
         const u = ui(), c = u.view.logo.corner, t = u.view.tabs;
         swShown = canSwitch();
@@ -103,8 +134,8 @@ export function enterUiMode(host) {
         mem.style.display = toolbarOn(u) ? "" : "none";
         mem.style.setProperty("gap", `${gapOf(u)}px`);
         mem.classList.toggle("dim", u.view.toolbar.dim);
-        const sig = JSON.stringify(u.view.toolbar) + host.lang();
-        if (sig !== toolSig) { toolSig = sig; fillToolbar(mem, u, host, true); watchTools(); }
+        const sig = JSON.stringify([u.view.toolbar, u.theme, u.kit, host.lang()]);
+        if (sig !== toolSig) { toolSig = sig; updateTools?.destroy(); updateTools = fillToolbar(mem, u, host, true); watchTools(); }
         placeUnload(mem, u);
         pbar.update();
         // tabs: top or bottom, left / centre / right; they keep clear of the pills when these sit on the same side
@@ -180,8 +211,10 @@ export function enterUiMode(host) {
 
     const close = () => {
         if (S.closed) return;
-        S.closed = true; cur = null; try { pbar.destroy(); } catch {}
+        S.closed = true; cur = null; setLivePanel(null); try { pbar.destroy(); } catch {}
         unsub();
+        offToolEvents();
+        updateTools?.destroy();
         clearInterval(stripTimer);
         dims.logo = LOGO_W;
         window.removeEventListener("keydown", key, true);
@@ -225,6 +258,7 @@ export function enterUiMode(host) {
     root.focus({ preventScroll: true });
     S.close = close;
     cur = S;
+    setLivePanel(host);
     window.dispatchEvent(new CustomEvent("nd-uimode", { detail: true }));
     return S;
 }

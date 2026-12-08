@@ -3,21 +3,42 @@
 // ND UI — tells ND UI Live Bridge nodes when somebody looks at them.
 // A bridge makes a frame only when the prompt says so (`_meta.ndui_live`): that keeps the sampler fast when no viewer is open.
 // The prompt is marked right before it is sent: api.queuePrompt is wrapped (chain-wise, so other extensions keep their wrappers).
-//   - a bridge is wanted when a Viewer that shows live frames is on the screen, its eye is open and its "Frames of" slot is bound to that bridge;
+//   - a bridge is wanted by an enabled live viewer on any page of the active ND UI, or a visible viewer elsewhere;
 //   - when such a Viewer asks for silence, ComfyUI's own preview is switched off for this run (previewMethod "none").
 import { api } from "../../../scripts/api.js";
-import { BRIDGE_CLASS, execIdOf, isBridgeNode, dbg } from "./events.js";
+import { resolveSlot } from "./bind.js";
+import { BRIDGE_CLASS, execIdOf, bridgeFor, isBridgeNode, dbg } from "./events.js";
 
 const viewers = new Set();
+let panel = null;
+export function setLivePanel(host) { panel = host; }
 // rec: {el, wants(): boolean, bridge(): node|null, mute(): boolean, sound(): boolean (optional: the clip is played with the sound)}
 export function registerViewer(rec) { viewers.add(rec); return () => viewers.delete(rec); }
 
-const shown = (rec) => { try { return !!rec.el?.isConnected && rec.el.getClientRects().length > 0; } catch { return false; } };
+function shown(rec) {
+    try {
+        if (rec.visible) return rec.visible();
+        return !!rec.el?.isConnected && rec.el.getClientRects().length > 0;
+    } catch { return false; }
+}
 
 // -> {bridges: Set<exec id>, audio: Set<exec id> (the ones whose sound is played), mute: boolean}
 export function wanted() {
     const bridges = new Set(), audio = new Set();
     let mute = false;
+    // Pages unmount on navigation. Resolve their saved bindings when the run is queued.
+    const ui = panel?.ui;
+    for (const widget of ui?.widgets || []) {
+        if (widget.type !== "viewer" && widget.type !== "videoplayer") continue;
+        if (widget.hidden || widget.props?.live !== true || widget.props.liveOn === false) continue;
+        const slot = resolveSlot(ui, widget, "live", { data: "live" });
+        const bridge = bridgeFor(slot.node);
+        if (!bridge) continue;
+        const id = execIdOf(bridge);
+        bridges.add(id);
+        audio.add(id);
+        if (widget.props.muteComfy === true) mute = true;
+    }
     for (const v of viewers) {
         try {
             if (!shown(v) || !v.wants()) continue;

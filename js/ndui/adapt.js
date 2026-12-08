@@ -20,7 +20,7 @@ export { ADAPT_MODES, ADAPT_ALIGN, ADAPT_MAX_DEFAULT };
 
 /* ------------------------------------------------------------------ what a widget wants */
 
-const SCALE_TYPES = new Set(["panel", "tabbox", "divider", "heading", "textblock", "textout", "viewer", "image", "simpleimage", "imageinput", "prompt", "nodeembed", "spoiler", "tabs", "video", "audio", "player", "videoinput", "audioinput"]);
+const SCALE_TYPES = new Set(["panel", "tabbox", "divider", "heading", "textblock", "textout", "viewer", "image", "simpleimage", "imageinput", "prompt", "h3refprompt", "nodeembed", "spoiler", "tabs", "video", "audio", "player", "videoinput", "audioinput"]);
 const FIXED_TYPES = new Set(["activity", "uiscale", "toggle", "knob"]);
 
 // the mode that `auto` stands for
@@ -46,7 +46,7 @@ export function wantedFactor(w, k) {
 
 // how many times taller a widget would like to be when the height of its container grows k times: only the big areas grow (panels, viewers, pictures);
 // sliders, buttons and the like keep their height, and the room that is left goes into the gaps between the rows. `adapt.mode` set by hand is respected.
-const V_TYPES = new Set(["panel", "tabbox", "viewer", "image", "simpleimage", "imageinput", "prompt", "textout", "nodeembed", "tabs", "video", "player", "videoinput"]);
+const V_TYPES = new Set(["panel", "tabbox", "viewer", "image", "simpleimage", "imageinput", "prompt", "h3refprompt", "textout", "nodeembed", "tabs", "video", "player", "videoinput"]);
 export function wantedFactorV(w, k) {
     if (!(k > 1)) return 1;
     const a = w?.adapt && typeof w.adapt === "object" ? w.adapt : {};

@@ -319,6 +319,7 @@
   "Hide": "隐藏",
   "Hide the live preview": "隐藏实时预览",
   "Hide when idle": "空闲时隐藏",
+  "Horizontal": "水平",
   "Horizontally: widgets one under another are stretched to the full width between the margins, widgets side by side are spread with equal gaps. Vertically: the top one touches the top margin, the bottom one the bottom margin, the others lie between them with equal gaps.": "水平方向：上下排列的控件会拉伸到边距之间的全宽，并排的控件以相等间距分布。垂直方向：最上面的贴上边距，最下面的贴下边距，其余的在两者之间等距排列。",
   "How many times to queue the workflow": "将工作流加入队列的次数",
   "How many times to queue the workflow with one click.": "一次点击将工作流加入队列的次数。",
@@ -528,6 +529,7 @@
   "Optional: a third colour of the gradient": "可选：渐变的第三种颜色",
   "Or choose the mode By gap or Within margins.": "或者选择“按间距”或“边距之内”模式。",
   "Orbit (a light runs round)": "轨道（光点绕圈）",
+  "Orientation": "方向",
   "Other": "其他",
   "Other nodes (a sampler uses the bridge on its model wire)": "其他节点（采样器会使用其模型连线上的桥）",
   "Out to the page": "移到页面",
@@ -581,6 +583,8 @@
   "Project menu: save as, open": "项目菜单：另存为、打开",
   "Project opened": "项目已打开",
   "Project saved": "项目已保存",
+  "H3 Reference Prompt": "H3 参考提示词",
+  "No matching references": "没有匹配的参考素材",
   "Prompt": "提示词",
   "Prompt on top": "提示词在上",
   "Prompts and settings on the left, the result on the right": "提示词和设置在左，结果在右",
@@ -937,6 +941,7 @@
   "Values": "数值",
   "Variant": "变体",
   "Variant Preview": "变体预览",
+  "Vertical": "垂直",
   "Video": "视频",
   "Video Input": "视频输入",
   "Video Player": "视频播放器",
@@ -1016,5 +1021,14 @@
   "{n} widgets selected ({t} kinds). What they have in common is edited for all of them at once; a value that differs shows «Mixed». Align and spread them on the «Layout» tab.": "已选择 {n} 个控件（{t} 种类型）。它们共有的设置会一次性应用到全部；不一致的值显示为“不一致”。对齐和分布请在“布局”标签页进行。",
   "{on} of {all} on": "{all} 个中已启用 {on} 个",
   "«{name}» will be removed from the templates folder.": "「{name}」将从模板文件夹中删除。"
- }
+ },
+  "Toolbar widget width": "工具栏控件宽度",
+  "Run button width": "运行按钮宽度",
+  "Run to batch gap": "运行 → 次数间距",
+  "Batch to Stop gap": "次数 → 停止间距",
+  "Stop to queue gap": "停止 → 队列间距",
+  "Queue count to status gap": "队列计数 → 状态间距",
+  "Status to Clear gap": "状态 → 清空间距",
+  "Queue unavailable": "无法加载队列",
+  "Waiting": "等待中"
 }

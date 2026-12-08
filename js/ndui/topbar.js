@@ -12,7 +12,7 @@ export const gapOf = (u) => u.view.gap ?? 18;
 export const logoWidth = (u, switcher) => LOGO_W + (switcher ? gapOf(u) + SWITCH_BTN : 0);
 export const dims = { logo: LOGO_W };   // the width of the logo group now (the mode keeps it up to date)
 
-/** the widths of the ComfyUI items of the toolbar as they were last shown (px, on the screen); the mode keeps it up to date */
+/** the widths of the ComfyUI and Run items of the toolbar as they were last shown (px, on the screen); the mode keeps it up to date */
 export const measured = new Map();
 export const toolbarOn = (u) => u.view.toolbar.items.length > 0;
 /** the width of one item of the toolbar on the screen */
@@ -20,6 +20,7 @@ export function itemWidth(u, it) {
     const k = u.view.toolbar.scale / 100;
     if (it.kind === "sep") return it.w * k;
     if (it.kind === "comfy") return measured.get(it.id) ?? 34 * k * it.scale / 100;
+    if (it.kind === "run") return measured.get(it.id) ?? (it.width || 520) * k * it.scale / 100 * it.look.scale / 100;
     return UNLOAD_BTN * k * it.scale / 100;
 }
 /** the width of the whole toolbar: its items with the gap of the panel between them */

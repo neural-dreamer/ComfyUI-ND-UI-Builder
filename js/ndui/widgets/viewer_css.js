@@ -32,11 +32,6 @@ export const VIEWER_CSS = `
 .ndk-vw-side .tag{position:absolute;left:6px;top:6px;padding:2px 9px;border-radius:99px;background:rgba(10,12,18,.62);color:#fff;font-size:11px;font-weight:600;pointer-events:none}
 .ndk-media-main.ndk-pwl{position:absolute;inset:0;z-index:2;border:0;border-radius:0;background:#000}
 .ndk-pwl-tools{position:absolute;inset:0;z-index:3;pointer-events:none}
-.ndk-lpn:hover .ndk-vw-tools button{opacity:1}
-.ndk-lpn:hover .ndk-vw-tools .ndk-vw-vol{opacity:1;pointer-events:auto}
-.ndk-lpn .ndk-media-tools{opacity:1}
-.ndk-lpn{position:relative;width:100%;height:100%;min-height:150px;background:#000;border-radius:8px;overflow:hidden}
-.ndk-lpn-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;color:var(--ndk-muted,#8b94a7);font:12px/1.4 system-ui,sans-serif}
 .ndk-pwl-tools .ndk-media-tools{pointer-events:auto}
 .ndk-pl:hover .ndk-vw-tools button{opacity:1}
 .ndk-pl:hover .ndk-vw-tools .ndk-vw-vol{opacity:1;pointer-events:auto}

@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.1.2-7c5cff" alt="version 1.1.2"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
+<img src="https://img.shields.io/badge/version-1.2.0-7c5cff" alt="version 1.2.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
 </p>
 
 # ComfyUI ND UI Builder
@@ -13,6 +13,10 @@
 为任何 ComfyUI 工作流打造你自己的简洁控制面板。把大而友好的控件（提示词框、种子、尺寸选择、Generate 按钮、实时结果窗口）绑定到节点参数上，自由排布，然后在全屏界面中运行整个工作流。下面的节点图保持不变。
 
 ![面板](docs/images/zh/02_panel_result.webp)
+
+## 1.2.0 更新
+
+顶部工具栏的运行控件支持批量运行、停止、查看队列及清空等待任务。点击队列计数可查看任务列表。检查器可设置两个宽度和五个独立间距。视频预览可在 Live Bridge 中选择 **fast steps + final clip**。空格键可播放或暂停面板中的视频。画布上的 Live Preview 仅显示已连接桥接节点的画面，静音或旁路时停止。移出视口时暂停播放并保留当前帧，移回时直接显示。安装 H3 RefLoaders 1.0.1 后，返回画布时会恢复 Reference Prompt 的标签高亮、@ 补全和悬停预览。 [更新日志](CHANGELOG.md)
 
 ## 视频
 

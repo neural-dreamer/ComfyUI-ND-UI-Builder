@@ -5,7 +5,7 @@
 import { el } from "./core/dom.js";
 import { icon } from "./kit.js";
 import { section, row, numberInput, textInput, selectInput, segInput, toggleInput, rangeInput, colorInput, btn } from "./controls.js";
-import { uid, TB_SCALE, SEP_W } from "./model.js";
+import { uid, TB_SCALE, SEP_W, RUN_LAYOUT, normalizeLook } from "./model.js";
 import * as comfybar from "./comfybar.js";
 
 const CORNERS = (tr) => [["tl", tr("Top left")], ["tr", tr("Top right")], ["bl", tr("Bottom left")], ["br", tr("Bottom right")]];
@@ -21,7 +21,7 @@ export function installToolbar(E) {
     /** adds an item at `index` (the end by default); a ComfyUI one asks for the button first */
     E.tbAdd = (kind, index) => {
         if (kind === "comfy") { E.tbPick(null, index); return; }
-        const it = fresh(kind);
+        const it = fresh(kind, kind === "run" ? { text: "", look: normalizeLook(), ...Object.fromEntries(RUN_LAYOUT.map(([k,,v]) => [k,v])) } : {});
         E.change(null, (u) => { const l = u.view.toolbar.items; l.splice(index ?? l.length, 0, it); }, { inspector: false });
         E.tbSel = it.id; E.sel.clear(); show();
     };
@@ -48,6 +48,7 @@ export function toolbarTiles(E, body) {
     body.append(el("div", "nde-pgrp", tr("Top bar")));
     const grid = el("div", "nde-lib");
     const tiles = [
+        ["run", tr("Run"), "bolt"],
         ["comfy", tr("ComfyUI button or block"), "crosshair", tr("Pick a button or a block on the top bar of ComfyUI; it will stand on the top panel of the ND UI mode")],
         ["sep", tr("Separator"), "distH", tr("A gap between the items, with a line if you like. Its width is a setting")],
         ["unload", tr("Unload models"), "unload", tr("A button that unloads the models from the memory (the same as Unload Models in ComfyUI)")],
@@ -220,10 +221,10 @@ export function toolbarSection(E, body) {
 }
 
 /** the settings of one item */
-export function toolbarItemSettings(E, body, it) {
+export function toolbarItemSettings(E, body, it, lookControls) {
     const { tr } = E;
     const set = (key, fn, o) => E.change(key ? `tb:${it.id}:${key}` : null, (u) => { const i = itemOf(u, it.id); if (i) fn(i); }, o);
-    const titles = { comfy: it.name || tr("ComfyUI button or block"), sep: tr("Separator"), unload: tr("Unload models"), unloadCache: tr("Unload models and cache") };
+    const titles = { run: tr("Run"), comfy: it.name || tr("ComfyUI button or block"), sep: tr("Separator"), unload: tr("Unload models"), unloadCache: tr("Unload models and cache") };
     body.append(el("div", "nde-note", tr("Top bar item: change it here, drag it in the ghost to move it, drag it out of the panel to remove it.")));
     body.append(section(titles[it.kind], (b) => {
         if (it.kind === "comfy") {
@@ -232,7 +233,14 @@ export function toolbarItemSettings(E, body, it) {
             const found = comfybar.find(it.fp, { withMoved: true });
             if (!found) b.append(el("div", "nde-note warn", tr("Not found on the top bar of ComfyUI. Its pack may be off or not loaded yet.")));
         }
-        if (it.kind === "sep") {
+        if (it.kind === "run") {
+            b.append(row(tr("Button text"), textInput({ value: it.text, placeholder: tr("Run"),
+                onInput: (v) => set("text", (i) => { i.text = v.slice(0, 60); }, { light: true }) })));
+            for (const [key, label, def, min, max] of RUN_LAYOUT) {
+                b.append(row(tr(label), numberInput({ value: it[key] ?? def, min, max, int: true,
+                    onChange: v => set(null, i => { i[key] = v ?? def; }) })));
+            }
+        } else if (it.kind === "sep") {
             b.append(row(tr("Width"), numberInput({ value: it.w, min: SEP_W[0], max: SEP_W[1], int: true, onChange: (v) => set(null, (i) => { i.w = Math.max(SEP_W[0], Math.min(SEP_W[1], Math.round(v) || 14)); }) })));
             b.append(row(tr("Line"), toggleInput(it.line !== false, (v) => set(null, (i) => { i.line = v; }))));
             b.append(row(tr("Look"), segInput([["line", tr("Line")], ["accent", tr("Accent glow")]], it.variant === "accent" ? "accent" : "line", (v) => set(null, (i) => { i.variant = v; }))));
@@ -251,4 +259,7 @@ export function toolbarItemSettings(E, body, it) {
         bar.append(btn(tr("Remove"), "trash", () => E.tbRemove(it.id)), btn(tr("Done"), "check", () => { E.tbSel = null; E.renderOverlay(); E.renderInspector(); }));
         b.append(bar);
     }, { key: "tbitem" }));
+    if (it.kind === "run") {
+        body.append(section(tr("Look"), (b) => lookControls(E, b, [it], `tb:${it.id}:`), { key: "tblook" }));
+    }
 }
