@@ -6,13 +6,11 @@
 import { el } from "./core/dom.js";
 import { drawTabs } from "./tabs.js";
 import { LOGO_URI } from "./logo.js";
-import { placeTabs, placeSave, placeUnload, sidesOf, toolbarOn } from "./topbar.js";
+import { stripHeight, placeTitles, placeTabs, placeSave, placeUnload, sidesOf, toolbarOn } from "./topbar.js";
 import { fillToolbar } from "./toolbar.js";
 import { wireGhost } from "./editor_toolbar.js";
 import { icon } from "./kit.js";
 import { adaptGeo } from "./adapt.js";
-
-export const BAND = 62;   // screen px, the same as STRIP in uimode.js
 
 // the scale of the page in the ND UI mode (as PageView.resize counts it); the editor takes the window it runs in as the window of the mode
 export function modeScale(ui, vw = window.innerWidth, vh = window.innerHeight) {
@@ -21,10 +19,10 @@ export function modeScale(ui, vw = window.innerWidth, vh = window.innerHeight) {
     return Number.isFinite(s) && s > 0.05 ? s : 1;
 }
 
-// which sides need room, in page units (the band is BAND screen px, the page is scaled by modeScale)
+// which sides need room, in page units (the page is scaled by modeScale)
 export function reserveOf(ui) {
-    const band = BAND / modeScale(ui), sd = sidesOf(ui);
-    return { top: sd.top ? band : 0, bottom: sd.bottom ? band : 0 };
+    const scale = modeScale(ui), sd = sidesOf(ui);
+    return { top: sd.top ? stripHeight(ui, "t") / scale : 0, bottom: sd.bottom ? stripHeight(ui, "b") / scale : 0 };
 }
 
 // draws into `layer` (an element of the size of the page on the screen)
@@ -37,8 +35,9 @@ export function drawGhost(layer, ui, page, zoom, tr, E = null) {
     lay.append(layer);
     layer.style.setProperty("--ndk-bar-gap", `${ui.view.gap ?? 18}px`);
     const mk = (cls) => el("div", cls);
-    if (r.top) { const b = mk("band top"); b.style.height = `${BAND}px`; layer.append(b); }
-    if (r.bottom) { const b = mk("band bottom"); b.style.height = `${BAND}px`; layer.append(b); }
+    const bandTop = r.top ? mk("band top") : null, bandBottom = r.bottom ? mk("band bottom") : null;
+    if (bandTop) layer.append(bandTop);
+    if (bandBottom) layer.append(bandBottom);
     const c = ui.view.logo.corner, t = ui.view.tabs;
     const logo = el("div", "ndk-um-logo ghost"); logo.dataset.corner = c;
     const lb = el("span", "ndk-um-logobtn");
@@ -47,21 +46,24 @@ export function drawGhost(layer, ui, page, zoom, tr, E = null) {
     logo.append(lb);
     logo.style.opacity = "1";
     layer.append(logo);
+    let sv = null;
     if (ui.view.save.show) {
-        const sv = el("div", "ndk-um-logo ndk-um-save ghost");
+        sv = el("div", "ndk-um-logo ndk-um-save ghost");
         const m1 = el("span", "ndk-um-logobtn main"); m1.append(icon("save", 17));
         const m2 = el("span", "ndk-um-logobtn more"); m2.append(el("span", "caret"));
         sv.append(m1, m2); sv.style.opacity = "1";
         placeSave(sv, ui);
         layer.append(sv);
     }
-    if (toolbarOn(ui) || E?.tbDrag) {
-        const mm = el("div", "ndk-um-logo ndk-um-mem ndk-um-tools ghost"); mm.style.opacity = "1"; mm.style.gap = `${ui.view.gap ?? 18}px`;
-        fillToolbar(mm, ui, { tr }, false);
-        if (!toolbarOn(ui)) { const ph = el("div", "ndk-tb-item ph", tr("Drop here")); mm.append(ph); }
+    const titles = el("div", "ndk-um-titles");
+    let mm = null;
+    if (ui.view.toolbar.items.length || E?.tbDrag) {
+        mm = el("div", "ndk-um-logo ndk-um-mem ndk-um-tools ghost"); mm.style.opacity = "1"; mm.style.gap = `${ui.view.gap ?? 18}px`;
+        fillToolbar(mm, ui, { tr }, false, titles);
+        if (!toolbarOn(ui) && E?.tbDrag) { const ph = el("div", "ndk-tb-item ph", tr("Drop here")); mm.append(ph); }
         if (E) wireGhost(mm, E);
         placeUnload(mm, ui);
-        layer.append(mm);
+        if (toolbarOn(ui) || E?.tbDrag) layer.append(mm);
     }
     const bar = el("div", "ndk-strip ndk-um-tabs ghost");
     const box = el("div", "tabs"); bar.append(box);
@@ -69,5 +71,11 @@ export function drawGhost(layer, ui, page, zoom, tr, E = null) {
         placeTabs(bar, ui);
         layer.append(bar);
     }
+    layer.append(titles);
+    if (E) wireGhost(titles, E, true);
+    const depth = placeTitles(titles, ui, [logo, sv, toolbarOn(ui) ? mm : null, bar]);
+    const side = ui.view.toolbar.corner[0];
+    if (bandTop) bandTop.style.height = `${Math.max(stripHeight(ui, "t"), side === "t" ? depth + 6 : 0)}px`;
+    if (bandBottom) bandBottom.style.height = `${Math.max(stripHeight(ui, "b"), side === "b" ? depth + 6 : 0)}px`;
     return r;
 }

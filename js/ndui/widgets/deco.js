@@ -2,6 +2,7 @@
 // Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer)
 // ND UI widgets — decoration: Panel, Heading, Text block, Divider, Image.
 import { el, icon } from "./util.js";
+import { isColor } from "../model.js";
 
 const SIZES = [["S", "Small"], ["M", "Medium"], ["L", "Large"], ["XL", "Extra large"]];
 const HEAD_PX = { S: 16, M: 22, L: 30, XL: 44 };
@@ -127,6 +128,7 @@ export const textblock = {
     size: { w: 360, h: 80, minW: 40, minH: 20 },
     props: [
         { id: "text", kind: "textarea", label: "Text", def: "A few words about this panel.", hint: "Line breaks are kept. **Bold** is supported." },
+        { id: "color", kind: "color", label: "Text colour" },
         { id: "size", kind: "select", label: "Size", def: "M", options: SIZES },
         { id: "align", kind: "select", label: "Align", def: "left", options: ALIGNS },
     ],
@@ -140,6 +142,9 @@ export const textblock = {
                 if (/^\*\*[^*]+\*\*$/.test(s)) p.append(el("b", "", s.slice(2, -2)));
                 else p.append(s);
             }
+            const color = ctx.prop("color");
+            if (isColor(color)) p.style.setProperty("--ndk-copy-color", color);
+            else p.style.removeProperty("--ndk-copy-color");
             p.style.fontSize = `${COPY_PX[ctx.prop("size")] || 13}px`;
             p.style.textAlign = ctx.prop("align") || "left";
         };

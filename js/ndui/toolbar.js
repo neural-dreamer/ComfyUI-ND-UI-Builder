@@ -9,7 +9,7 @@ import { RUN_LAYOUT } from "./model.js";
 import { generate, queue } from "./widgets/run.js";
 import { freeMemory } from "./freemem.js";
 import * as comfybar from "./comfybar.js";
-import { measured } from "./topbar.js";
+import { measured, isPositionedTitle } from "./topbar.js";
 
 export const PLATE_PAD = 4;
 
@@ -84,9 +84,10 @@ function runButton(wrap, it, u, host, live) {
 }
 
 /** fills the plate with the items. live: the mode (real buttons); otherwise a picture for the ghost of the editor */
-export function fillToolbar(plate, u, host, live) {
+export function fillToolbar(plate, u, host, live, titles) {
     comfybar.releaseAll(plate);
     plate.textContent = "";
+    titles.replaceChildren();
     const tb = u.view.toolbar;
     plate.classList.toggle("plated", tb.bg === "pill");
     plate.style.setProperty("--tb-pad", `${PLATE_PAD}px`);
@@ -95,6 +96,15 @@ export function fillToolbar(plate, u, host, live) {
         const wrap = el("div");
         styleItem(wrap, it, u);
         if (it.kind === "unload" || it.kind === "unloadCache") wrap.append(live ? memButton(it, host) : (() => { const b = el("span", "ndk-um-logobtn sw"); b.append(icon(it.kind, 17)); return b; })());
+        else if (it.kind === "title") {
+            const title = el("span", "ndk-tb-title", it.text);
+            title.title = it.text;
+            wrap.dataset.effect = it.effect;
+            wrap.style.width = `${it.width}px`;
+            title.style.fontSize = `${it.fontSize}px`;
+            title.style.textAlign = it.textAlign;
+            wrap.append(title);
+        }
         else if (it.kind === "run") updates.push(runButton(wrap, it, u, host, live));
         else if (it.kind === "comfy") {
             if (live) { comfybar.attach(it, wrap); hideGrips(wrap); wrap.addEventListener("nd-tb-attached", () => hideGrips(wrap)); }
@@ -106,7 +116,11 @@ export function fillToolbar(plate, u, host, live) {
                 wrap.title = it.name || "";
             }
         }
-        plate.append(wrap);
+        if (isPositionedTitle(it)) {
+            wrap.dataset.placement = it.placement;
+            wrap.dataset.width = it.width;
+            titles.append(wrap);
+        } else plate.append(wrap);
     }
     return { update() { updates.forEach(item => item.update()); }, destroy() { updates.forEach(item => item.destroy()); } };
 }

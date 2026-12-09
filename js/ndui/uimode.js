@@ -9,7 +9,7 @@ import { drawTabs } from "./tabs.js";
 import { LOGO_URI } from "./logo.js";
 import { setLivePanel } from "./live_mark.js";
 import { runQueue, subscribe as subscribeEvents } from "./events.js";
-import { placeTabs, placeSave, placeUnload, sidesOf, dims, LOGO_W, logoWidth, gapOf, toolbarOn, measured } from "./topbar.js";
+import { placeTabs, placeSave, placeUnload, sidesOf, dims, LOGO_W, logoWidth, gapOf, toolbarOn, measured, stripHeight, placeTitles } from "./topbar.js";
 import { fillToolbar } from "./toolbar.js";
 import { mountProgressBar } from "./progressbar.js";
 import * as comfybar from "./comfybar.js";
@@ -84,7 +84,8 @@ export function enterUiMode(host) {
     const mem = el("div", "ndk-um-logo ndk-um-mem ndk-um-tools");
     // solid strips under the logo and the tabs: they show when the page is scrolled, so that nothing shows through them
     const stripT = el("div", "ndk-um-strip top"), stripB = el("div", "ndk-um-strip bottom");
-    root.append(stage, stripT, stripB, bar, logo, save, mem);
+    const titles = el("div", "ndk-um-titles");
+    root.append(stage, stripT, stripB, bar, logo, save, mem, titles);
     document.body.append(root);
     document.documentElement.classList.add("ndk-um-open");
 
@@ -100,7 +101,8 @@ export function enterUiMode(host) {
     const pbar = mountProgressBar(root, ui, tr);
     S.pbar = pbar;
 
-    let swShown = false, toolSig = "", updateTools = null;
+    let swShown = false, toolSig = "", updateTools = null, titleDepth = 0;
+    const positionTitles = () => { titleDepth = placeTitles(titles, ui(), [logo, save, mem, bar]); };
     const offToolEvents = subscribeEvents(() => updateTools?.update());
     // the widths of the ComfyUI and Run items change (they load late, their text changes): the tabs keep clear of the toolbar
     const measure = () => {
@@ -135,33 +137,39 @@ export function enterUiMode(host) {
         mem.style.setProperty("gap", `${gapOf(u)}px`);
         mem.classList.toggle("dim", u.view.toolbar.dim);
         const sig = JSON.stringify([u.view.toolbar, u.theme, u.kit, host.lang()]);
-        if (sig !== toolSig) { toolSig = sig; updateTools?.destroy(); updateTools = fillToolbar(mem, u, host, true); watchTools(); }
+        if (sig !== toolSig) { toolSig = sig; updateTools?.destroy(); updateTools = fillToolbar(mem, u, host, true, titles); watchTools(); }
         placeUnload(mem, u);
         pbar.update();
         // tabs: top or bottom, left / centre / right; they keep clear of the pills when these sit on the same side
         placeTabs(bar, u);
+        positionTitles();
     };
     // strips: while the page scrolls, a solid strip lies under the logo and the tabs (top and / or bottom); the page keeps clear of it
     // and the track of the scrollbar runs between the strips
-    const STRIP = 62;
     const strips = () => {
         const sc = S.view?.root, u = ui();
         if (!sc) return;
         const { top: wantTop, bottom: wantBottom } = sidesOf(u);
+        const side = u.view.toolbar.corner[0];
+        const topHeight = Math.max(stripHeight(u, "t"), side === "t" ? titleDepth + 6 : 0);
+        const bottomHeight = Math.max(stripHeight(u, "b"), side === "b" ? titleDepth + 6 : 0);
+        stripT.style.height = `${topHeight}px`;
+        stripB.style.height = `${bottomHeight}px`;
         const mode = u.view.strip;                  // the solid strip under the logo and the tabs: off | scroll | always
         const keep = mode !== "off";
-        const pt = u.view.reserve === true && wantTop ? STRIP : 0, pb = u.view.reserve === true && wantBottom ? STRIP : 0;   // the page keeps clear of them only when asked
+        const pt = u.view.reserve === true && wantTop ? topHeight : 0, pb = u.view.reserve === true && wantBottom ? bottomHeight : 0;   // the page keeps clear of them only when asked
         if (S.view.padTop !== pt || S.view.padBottom !== pb) { S.view.padTop = pt; S.view.padBottom = pb; S.view.resize(); }
         const on = S.view.scrolls || mode === "always";
         stripT.classList.toggle("on", keep && on && wantTop);
         stripB.classList.toggle("on", keep && on && wantBottom);
-        sc.style.setProperty("--ndk-sb-top", keep && on && wantTop ? `${STRIP}px` : "6px");
-        sc.style.setProperty("--ndk-sb-bot", keep && on && wantBottom ? `${STRIP}px` : "6px");
+        sc.style.setProperty("--ndk-sb-top", keep && on && wantTop ? `${topHeight}px` : "6px");
+        sc.style.setProperty("--ndk-sb-bot", keep && on && wantBottom ? `${bottomHeight}px` : "6px");
     };
     for (const sp of [stripT, stripB]) sp.addEventListener("wheel", (e) => { e.preventDefault(); if (S.view) S.view.root.scrollTop += e.deltaY; }, { passive: false });
     const tabs = () => {
         const shown = drawTabs(tabsBox, ui(), S.view?.page, tr, (id) => S.view?.setPage(id));
         bar.style.display = shown ? "" : "none";
+        positionTitles();
     };
     const theme = () => {
         const u = ui(), tokens = tokensOf(u);
@@ -193,6 +201,7 @@ export function enterUiMode(host) {
         S.view = new PageView(stage, {
             ui: u, mode: "run", kind: "uimode", fit: u.view.fit, tr, open: host.open, popupHost: () => root,
             onPage: (id) => { host.pageChanged(id, S); tabs(); },
+            onTheme: id => host.chooseTheme(id),
             onChange: () => {},
         });
         S.view.root.addEventListener("scroll", strips, { passive: true });
@@ -200,11 +209,14 @@ export function enterUiMode(host) {
         tabs(); empty(); strips();
     };
     build();
+    const titleLayout = new ResizeObserver(() => { positionTitles(); strips(); });
+    for (const node of [root, bar, logo, save, mem]) titleLayout.observe(node);
 
     const stripTimer = setInterval(() => { strips(); if (swShown !== canSwitch()) { layout(); tabs(); } }, 250);   // an open spoiler or a resize can make the page scrollable without a scroll event
     const unsub = host.subscribe((kind, src) => {
         if (S.closed) return;
         if (kind === "rebuild") build();
+        else if (kind === "theme") { theme(); layout(); S.view?.refresh(); tabs(); strips(); }
         else if (kind === "page") { if (src !== S && S.view && S.view.page !== host.cur) S.view.setPage(host.cur); tabs(); }
         else if (kind === "lang") { S.view?.refresh(); tabs(); layout(); empty(); }
     });
@@ -219,7 +231,7 @@ export function enterUiMode(host) {
         dims.logo = LOGO_W;
         window.removeEventListener("keydown", key, true);
         S.guardOff?.();
-        ro.disconnect(); comfybar.releaseAll(mem); document.documentElement.classList.remove("ndk-um-open");
+        titleLayout.disconnect(); ro.disconnect(); comfybar.releaseAll(mem); document.documentElement.classList.remove("ndk-um-open");
         document.removeEventListener("fullscreenchange", fsChange);
         S.view?.destroy();
         const wasScreen = document.fullscreenElement === root;

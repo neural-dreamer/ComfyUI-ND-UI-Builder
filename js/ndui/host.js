@@ -5,7 +5,7 @@
 //   "rebuild"  the model was replaced (saved in the editor, workflow loaded, undo): make the views again;
 //   "page"     another page was opened somewhere (the source is passed, so a consumer can skip its own);
 //   "lang"     the language or its dictionary changed.
-import { normalizeNdUi, clone } from "./model.js";
+import { normalizeNdUi, clone, applyThemePreset } from "./model.js";
 import { resolveLang, loadLang, T, LANG_EVENT } from "./core/i18n.js";
 import { workflowStore, nodeStore } from "./store.js";
 import { openEditor } from "./editor.js";
@@ -68,6 +68,12 @@ export class PanelHost {
         this.applyModesNow();
         this.afterLang();
         this.emit("rebuild");
+    }
+
+    chooseTheme(id) {
+        if (!applyThemePreset(this.ui, id)) return;
+        this.store.write(this.ui, { touch: true });
+        this.emit("theme");
     }
 
     // a page was opened by `source` (a consumer); the other consumers follow

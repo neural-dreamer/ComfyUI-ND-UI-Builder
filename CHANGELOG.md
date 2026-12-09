@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0
+
+- Save named themes in the workflow. Presets capture the palette, kit, shadows, borders, page and node backgrounds, and the top bar appearance.
+- Find Theme switcher in Layout. It shows the built-in and saved themes enabled in its inspector. Changing a theme refreshes the open panel and saves the choice with the workflow.
+- Added Title to the top bar with configurable text, width, font size, colour, glow, shadow, text alignment, and independent block placement.
+- Text block now supports a custom colour for regular and bold text.
+- Slider dragging blocks text selection and recovers when pointer capture is interrupted.
+
 ## 1.2.0
 
 - The top bar Run widget combines Generate and Queue. Set the batch count, interrupt the active job, inspect running and pending prompt IDs, and clear pending jobs. The busy spinner stays round, the status shows the waiting count, and pressing Run keeps the toolbar scrollbar hidden. Configure the widget width, Run button width, and all five gaps in pixels before scaling.

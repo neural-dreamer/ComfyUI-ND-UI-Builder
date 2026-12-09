@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.2.0-7c5cff" alt="version 1.2.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
+<img src="https://img.shields.io/badge/version-1.3.0-7c5cff" alt="version 1.3.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
 </p>
 
 # ComfyUI ND UI Builder
@@ -14,9 +14,14 @@ Build your own clean control panel for any ComfyUI workflow. Bind big, friendly 
 
 ![The panel](docs/images/en/02_panel_result.webp)
 
-## New in 1.2.0
+## New in 1.3.0
 
-Add **Run** from the top bar group for batch generation, Stop and queue management. Click the queue count for job IDs. Set both widths and each gap in the inspector. For lighter video previews choose **fast steps + final clip** on the Live Bridge. Space plays or pauses the panel video. The graph Live Preview follows its wired bridge and stops in mute or bypass mode. Panning out of view pauses playback and keeps the current frame ready for the return. Install H3 RefLoaders 1.0.1 to restore Reference Prompt highlights, @ completion and hover cards when returning to the graph. [Changelog](CHANGELOG.md)
+- **Save a workflow theme.** Open **Editor → Settings → Theme**, configure the appearance, enter a name, and click **Save as theme**. Use **Saved themes** to switch between presets, and **Update saved theme** to keep later edits. Save the editor and the ComfyUI workflow to share all of its themes.
+- **Choose which themes viewers can use.** Add **Theme switcher** under **Layout** and check the built-in or saved themes under **Available themes**.
+- **Style text.** Add **Title** from **Top bar** to set a workflow title, size, colour, and optional glow or shadow. Set **Text alignment** inside the title and **Block position** along the bar. Set **Text colour** on a **Text block** to use a custom colour.
+- **Drag sliders without selecting nearby text.** The numeric field still supports direct editing.
+
+[Changelog](CHANGELOG.md)
 
 ## Video
 
@@ -37,7 +42,7 @@ The tutorials have **English, Russian and Chinese** audio tracks, the promo has 
 ## Features
 
 - **Visual editor.** Drag widgets onto pages, resize, group, align, layer. Undo and redo, templates, projects.
-- **38 widgets** in four groups: inputs (number, slider, seed, prompt, dropdown, image / video / audio input, LoRA stack, node embed), run (Generate, Run to node, progress, queue, resolution, model picker), results (viewer with live frames and A / B compare, video and audio players, text, variants) and layout (panels, tabs, spoilers, text, images).
+- **39 widgets** in four groups: inputs (number, slider, seed, prompt, dropdown, image / video / audio input, LoRA stack, node embed), run (Generate, Run to node, progress, queue, resolution, model picker), results (viewer with live frames and A / B compare, video and audio players, text, variants) and layout (panels, tabs, spoilers, text, images).
 - **Ten themes**, with Glass and Frost blur, your own colours, gradients and backgrounds. The editor itself can be recoloured.
 - **Live preview** while the sampler works, also for video with sound (ND UI Live Bridge).
 - **ND UI mode.** A full-window mode with a top panel, progress bar, memory buttons, buttons taken from the ComfyUI top bar, a workflow switcher (Alt+Q) and project files.

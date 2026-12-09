@@ -4,6 +4,7 @@
 // It keeps one frame per widget, gives each widget its context (ctx), and every frame looks at the bound parameters to keep the widgets in step with the graph.
 
 import { applyVars, varsFor, tokensOf, pageBackground, injectKit } from "./kit.js";
+import { themeChoices } from "./widgets/theme_switch.js";
 import { defOf, defaultProps } from "./widgets/index.js";
 import { resolveSlot, writeSlot, effectiveLimits, stateLabel } from "./bind.js";
 import { scaleOf, widgetsOf, panelOf, isPanelLike, tabsOf, pageOf, pageLength, pageBottom, TAIL, clamp, byId, headHOf, syncSpoilerHeights, childrenOf, descendantsOf, isSpoiler } from "./model.js";
@@ -32,6 +33,7 @@ export class PageView {
         this.tr = opts.tr || ((s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s));
         this.popupHost = opts.popupHost || (() => document.body);
         this.onPage = opts.onPage || (() => {});
+        this.onTheme = opts.onTheme;
         this.onChange = opts.onChange || (() => {});
         this.onTabOp = opts.onTabOp || null; this.tabCount = opts.tabCount || (() => 0);
         this.onTab = opts.onTab || null;          // (editor) the open tab of a Tab panel is part of the panel: it goes through the history
@@ -294,6 +296,7 @@ export class PageView {
         const frame = document.createElement("div");
         frame.className = "ndk-w";
         frame.dataset.id = w.id;
+        frame.dataset.type = w.type;
         const inner = document.createElement("div"); inner.className = "ndk-wi";
         const label = document.createElement("div"); label.className = "ndk-label";
         const body = document.createElement("div"); body.className = "ndk-body";
@@ -354,6 +357,10 @@ export class PageView {
             kind: () => view.kind,
             visible: () => view.alive && f.frame.isConnected && f.frame.style.display !== "none" && f.frame.getClientRects().length > 0 && view.root.getClientRects().length > 0,
             inside: () => descendantsOf(view.ui, f.w.id),
+            themes: () => themeChoices(view.ui, view.tr),
+            activeTheme: () => view.ui.activeTheme || view.ui.theme.id,
+            canChooseTheme: () => view.mode === "run" && !!view.onTheme,
+            chooseTheme: (id) => { if (view.mode === "run") view.onTheme?.(id); },
             pages: () => view.ui.pages,
             activePage: () => view.page,
             goPage: (id) => view.setPage(id),

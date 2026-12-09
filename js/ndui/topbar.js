@@ -14,10 +14,23 @@ export const dims = { logo: LOGO_W };   // the width of the logo group now (the 
 
 /** the widths of the ComfyUI and Run items of the toolbar as they were last shown (px, on the screen); the mode keeps it up to date */
 export const measured = new Map();
-export const toolbarOn = (u) => u.view.toolbar.items.length > 0;
+export function stripHeight(ui, side) {
+    const tb = ui.view.toolbar;
+    let height = 62;
+    if (tb.corner[0] === side) for (const item of tb.items) {
+        if (item.kind !== "title") continue;
+        const scale = tb.scale * item.scale / 10000;
+        height = Math.max(height, Math.ceil(28 + (item.fontSize * 1.25 + 8) * scale + (tb.bg === "pill" ? 10 : 0)));
+    }
+    return height;
+}
+export const isPositionedTitle = (item) => item.kind === "title" && ["left", "center", "right"].includes(item.placement);
+const toolbarItems = (u) => u.view.toolbar.items.filter(item => !isPositionedTitle(item));
+export const toolbarOn = (u) => toolbarItems(u).length > 0;
 /** the width of one item of the toolbar on the screen */
 export function itemWidth(u, it) {
     const k = u.view.toolbar.scale / 100;
+    if (it.kind === "title") return it.width * k * it.scale / 100;
     if (it.kind === "sep") return it.w * k;
     if (it.kind === "comfy") return measured.get(it.id) ?? 34 * k * it.scale / 100;
     if (it.kind === "run") return measured.get(it.id) ?? (it.width || 520) * k * it.scale / 100 * it.look.scale / 100;
@@ -25,7 +38,7 @@ export function itemWidth(u, it) {
 }
 /** the width of the whole toolbar: its items with the gap of the panel between them */
 export function toolbarWidth(u) {
-    const list = u.view.toolbar.items;
+    const list = toolbarItems(u);
     return list.length ? list.reduce((w, it) => w + itemWidth(u, it), 0) + (list.length - 1) * gapOf(u) : 0;
 }
 
@@ -81,9 +94,62 @@ export function placeTabs(bar, u) {
     bar.dataset.pos = t.pos;
 }
 
+/** Places standalone titles in the free intervals on the toolbar's edge.
+ * The ghost uses the same screen units, inside a scaled container. */
+export function placeTitles(layer, u, blockers) {
+    if (!layer.childElementCount) return 0;
+    const side = u.view.toolbar.corner[0], edge = side === "t" ? "top" : "bottom";
+    layer.dataset.side = side;
+    const bounds = layer.getBoundingClientRect(), width = layer.offsetWidth;
+    if (width < 28 || !bounds.width) return 0;
+    const scale = bounds.width / width, gap = gapOf(u);
+    let free = [[14, width - 14]], rowDepth = 0;
+    const overflow = [];
+    function reserve(start, end) {
+        free = free.flatMap(([left, right]) => {
+            if (end <= left || start >= right) return [[left, right]];
+            return [[left, start], [end, right]].filter(([a, b]) => b > a);
+        });
+    }
+    for (const node of blockers) {
+        if (!node || (node.dataset.pos || node.dataset.corner?.[0])?.[0] !== side) continue;
+        const rect = node.getBoundingClientRect();
+        if (!rect.width || !rect.height) continue;
+        reserve((rect.left - bounds.left) / scale - gap, (rect.right - bounds.left) / scale + gap);
+        rowDepth = Math.max(rowDepth, (side === "t" ? rect.bottom - bounds.top : bounds.bottom - rect.top) / scale);
+    }
+    for (const title of layer.children) {
+        const zoom = Number(title.style.zoom) || 1;
+        const desired = Number(title.dataset.width) * zoom;
+        const align = title.dataset.placement;
+        const fit = free.filter(([a,b]) => b - a >= desired);
+        let gaps = fit.length ? fit : free.filter(([a,b]) => b - a >= Math.min(desired, 120));
+        if (align === "right") gaps = gaps.slice().reverse();
+        if (align === "center") gaps = gaps.slice().sort(([a,b], [c,d]) => Math.abs(a+b-width) - Math.abs(c+d-width));
+        const interval = gaps[0], [left, right] = interval || [14, width - 14];
+        const w = Math.min(desired, right - left);
+        const x = align === "left" ? left : align === "right" ? right - w : (left + right - w) / 2;
+        title.style.width = `${w / zoom}px`;
+        // CSS zoom scales the offsets on a title as well as its width.
+        title.style.left = `${x / zoom}px`;
+        if (interval) {
+            title.style[edge] = `${14 / zoom}px`;
+            reserve(x - gap, x + w + gap);
+            rowDepth = Math.max(rowDepth, 14 + title.getBoundingClientRect().height / scale);
+        } else {
+            overflow.push({ title, zoom });
+        }
+    }
+    for (const { title, zoom } of overflow) {
+        title.style[edge] = `${Math.max(14, rowDepth + 8) / zoom}px`;
+        rowDepth = Math.max(14, rowDepth + 8) + title.getBoundingClientRect().height / scale;
+    }
+    return Math.ceil(rowDepth);
+}
+
 /** which sides of the window carry a pill or the tabs */
 export function sidesOf(u) {
     const t = u.view.tabs, tabsOn = t.show && u.pages.length > 1;
-    const corners = [u.view.logo.corner, ...(u.view.save.show ? [u.view.save.corner] : []), ...(toolbarOn(u) ? [u.view.toolbar.corner] : [])];
+    const corners = [u.view.logo.corner, ...(u.view.save.show ? [u.view.save.corner] : []), ...(u.view.toolbar.items.length ? [u.view.toolbar.corner] : [])];
     return { top: corners.some((c) => c[0] === "t") || (tabsOn && t.pos === "top"), bottom: corners.some((c) => c[0] === "b") || (tabsOn && t.pos === "bottom") };
 }

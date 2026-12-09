@@ -46,11 +46,13 @@ export function screenScale(node) {
 
 // pointer dragging with capture: start(e) may return false to refuse, returns a state passed to move and end
 export function dragger(target, { start, move, end, button = 0 }) {
+    let active = false;
     target.addEventListener("pointerdown", (e) => {
-        if (e.button !== button) return;
+        if (active || e.button !== button) return;
         const st = start ? start(e) : {};
         if (st === false) return;
-        try { target.setPointerCapture(e.pointerId); } catch {}
+        try { target.setPointerCapture(e.pointerId); } catch { end?.(e, st); return; }
+        active = true;
         const id = e.pointerId;
         const mv = (ev) => { if (ev.pointerId === id) move?.(ev, st); };
         const up = (ev) => {
@@ -58,12 +60,15 @@ export function dragger(target, { start, move, end, button = 0 }) {
             target.removeEventListener("pointermove", mv);
             target.removeEventListener("pointerup", up);
             target.removeEventListener("pointercancel", up);
+            target.removeEventListener("lostpointercapture", up);
+            active = false;
             try { target.releasePointerCapture(id); } catch {}
             end?.(ev, st);
         };
         target.addEventListener("pointermove", mv);
         target.addEventListener("pointerup", up);
         target.addEventListener("pointercancel", up);
+        target.addEventListener("lostpointercapture", up);
     });
 }
 

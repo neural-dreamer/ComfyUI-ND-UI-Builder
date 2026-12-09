@@ -6,8 +6,9 @@ import { app } from "../../../scripts/app.js";
 import { el, icon, popup } from "./widgets/util.js";
 import { section, row, numberInput, textInput, selectInput, segInput, toggleInput, rangeInput, colorInput, btn, iconBtn } from "./controls.js";
 import { THEMES, tokensOf, customTheme, frostTheme, frostFromAccent } from "./kit.js";
+import { themeChoices } from "./widgets/theme_switch.js";
 import { defOf } from "./widgets/index.js";
-import { cleanExt, DEFAULT_EXT, human, STYLES, SHAPES, DENSITIES, LABEL_POSITIONS, PAGE_PRESETS, GRID_STEPS, SCALE_RANGE, PAGE_MIN, PAGE_MAX, BAR_GAP_MIN, BAR_GAP_MAX, BAR_GAP_DEF, normalizeLook, sourceOf, descendantsOf } from "./model.js";
+import { cleanExt, DEFAULT_EXT, human, STYLES, SHAPES, DENSITIES, LABEL_POSITIONS, PAGE_PRESETS, GRID_STEPS, SCALE_RANGE, PAGE_MIN, PAGE_MAX, BAR_GAP_MIN, BAR_GAP_MAX, BAR_GAP_DEF, normalizeLook, uid, MAX_THEME_PRESETS, captureAppearance, applyThemePreset, sourceOf, descendantsOf } from "./model.js";
 import { findSource, listParams, fits, addSource } from "./sources.js";
 import { isBridgeNode } from "./events.js";
 import { isStackNode } from "./lora/stack_view.js";
@@ -111,14 +112,15 @@ function pageSettings(E, body) {
         const g = el("div", "nde-themes");
         const ids = [...THEMES.map((t) => [t.id, t.label, t.tokens]), ["frost", "Frost", frostTheme(ui.theme.frost)], ["custom", "Custom", customTheme(ui.theme.custom.accent, ui.theme.custom.bg)]];
         for (const [id, label, t] of ids) {
-            const c = el("button", `nde-theme${ui.theme.id === id ? " on" : ""}`); c.type = "button"; c.dataset.theme = id;
+            const c = el("button", `nde-theme${!ui.activeTheme && ui.theme.id === id ? " on" : ""}`); c.type = "button"; c.dataset.theme = id;
             const sw = el("div", "sw");
             for (const k of t.sw || [t.bg, t.s2, t.accent, t.accent2]) { const i = el("i"); i.style.background = k; sw.append(i); }
             c.append(sw, el("span", "", tr(label)));
-            c.addEventListener("click", () => set(null, (u) => { u.theme.id = id; u.theme.overrides = {}; }));
+            c.addEventListener("click", () => set(null, (u) => { u.theme.id = id; u.theme.overrides = {}; u.activeTheme = ""; }));
             g.append(c);
         }
         b.append(g);
+        savedThemes(E, b);
         const gap = el("div"); gap.style.height = "10px"; b.append(gap);
         if (ui.theme.id === "frost") {
             const fr = ui.theme.frost, fset = (k, key, v) => set(key, (u) => { u.theme.frost[k] = v; }, { light: true });
@@ -307,6 +309,61 @@ function adaptSection(E, ws) {
     }, { key: "adapt", open: false });
 }
 
+function savedThemes(E, body) {
+    const { ui, tr } = E;
+    const presets = ui.themePresets;
+    const selected = presets.find(p => p.id === ui.activeTheme);
+    if (presets.length) {
+        body.append(row(tr("Saved themes"), selectInput(
+            [["", tr("Choose a theme")], ...presets.map(p => [p.id, p.name])], selected?.id || "",
+            id => { if (id) E.change(null, u => applyThemePreset(u, id)); }
+        )));
+    }
+    const validName = (value, except) => {
+        const name = value.trim().slice(0, 60);
+        return name && !presets.some(p => p.id !== except && p.name.toLowerCase() === name.toLowerCase()) ? name : "";
+    };
+    if (selected) {
+        const rename = textInput({ value: selected.name, onChange: value => {
+            const name = validName(value, selected.id);
+            if (!name) { rename.value = selected.name; return; }
+            if (name !== selected.name) E.change(null, u => { u.themePresets.find(p => p.id === selected.id).name = name; });
+        } });
+        rename.maxLength = 60;
+        body.append(row(tr("Theme name"), rename));
+        const actions = el("div", "nde-tools");
+        actions.append(
+            btn(tr("Update saved theme"), "save", () => E.change(null, u => {
+                Object.assign(u.themePresets.find(p => p.id === selected.id), captureAppearance(u));
+            })),
+            btn(tr("Delete saved theme"), "trash", () => E.change(null, u => {
+                u.themePresets = u.themePresets.filter(p => p.id !== selected.id);
+                for (const w of u.widgets) if (w.type === "themeswitch" && Array.isArray(w.props.themes)) {
+                    w.props.themes = w.props.themes.filter(id => id !== selected.id);
+                }
+                u.activeTheme = "";
+            })),
+        );
+        body.append(actions);
+    }
+    if (presets.length < MAX_THEME_PRESETS) {
+        const name = textInput({ placeholder: tr("New theme name"), onInput: value => { save.disabled = !validName(value); } });
+        name.maxLength = 60;
+        const save = btn(tr("Save as theme"), "save", () => {
+            const title = validName(name.value);
+            if (!title) return;
+            E.change(null, u => {
+                let id;
+                do { id = uid("theme-"); } while (u.themePresets.some(p => p.id === id));
+                u.themePresets.push({ id, name: title, ...captureAppearance(u) });
+                u.activeTheme = id;
+            });
+        });
+        save.disabled = true;
+        body.append(row(tr("New theme name"), name), save);
+    }
+}
+
 function propRow(E, w, p) {
     const { tr } = E;
     const cur = w.props[p.id] ?? p.def;
@@ -321,6 +378,23 @@ function propRow(E, w, p) {
     }, light ? { light: true } : again || rotateDivider ? {} : { inspector: false });
     let c;
     switch (p.kind) {
+        case "themes": {
+            c = el("div", "nde-theme-options");
+            for (const [id, label] of themeChoices(E.ui, tr)) {
+                const item = el("label");
+                const check = el("input"); check.type = "checkbox";
+                check.checked = Array.isArray(cur) && cur.includes(id);
+                check.addEventListener("change", () => {
+                    const ids = new Set(Array.isArray(w.props[p.id]) ? w.props[p.id] : []);
+                    if (check.checked) ids.add(id); else ids.delete(id);
+                    apply([...ids]);
+                });
+                item.append(check, document.createTextNode(label));
+                c.append(item);
+            }
+            break;
+        }
+        case "color": c = color(E, cur || null, v => apply(v)); break;
         case "bool": c = toggleInput(!!cur, (v) => apply(v)); break;
         case "int": case "number": c = numberInput({ value: cur, min: p.min, max: p.max, int: p.kind === "int", placeholder: p.placeholder || "", onInput: (v) => apply(v, true), onChange: (v) => apply(v) }); break;
         case "select": c = selectInput((p.options || []).map(([v, l]) => [v, tr(l)]), cur, (v) => apply(v)); break;
@@ -532,7 +606,24 @@ function multiSettings(E, body, ws) {
                 const vals = ws.map((w) => w.props?.[p.id] ?? p.def), eq = same(vals);
                 let c;
                 switch (p.kind) {
-                    case "bool": c = triBool(vals, (v) => setAll(p, v)); break;
+                    case "themes": {
+            c = el("div", "nde-theme-options");
+            for (const [id, label] of themeChoices(E.ui, tr)) {
+                const item = el("label");
+                const check = el("input"); check.type = "checkbox";
+                check.checked = Array.isArray(cur) && cur.includes(id);
+                check.addEventListener("change", () => {
+                    const ids = new Set(Array.isArray(w.props[p.id]) ? w.props[p.id] : []);
+                    if (check.checked) ids.add(id); else ids.delete(id);
+                    apply([...ids]);
+                });
+                item.append(check, document.createTextNode(label));
+                c.append(item);
+            }
+            break;
+        }
+        case "color": c = color(E, cur || null, v => apply(v)); break;
+        case "bool": c = triBool(vals, (v) => setAll(p, v)); break;
                     case "int": case "number": c = numberInput({ value: eq ? vals[0] : null, min: p.min, max: p.max, int: p.kind === "int", placeholder: eq ? (p.placeholder || "") : tr("Mixed"), onInput: (v) => setAll(p, v, true), onChange: (v) => setAll(p, v) }); break;
                     case "select": c = selectInput([...(eq ? [] : [[MIXED, tr("Mixed")]]), ...(p.options || []).map(([v, l]) => [v, tr(l)])], eq ? vals[0] : MIXED, (v) => { if (v !== MIXED) setAll(p, v); }); break;
                     case "textarea": c = textInput({ value: eq ? vals[0] ?? "" : "", multiline: true, rows: 3, placeholder: eq ? "" : tr("Mixed"), onInput: (v) => setAll(p, v, true) }); break;

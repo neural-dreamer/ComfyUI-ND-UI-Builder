@@ -161,6 +161,12 @@ export const EXTRA_CSS = `
 html.ndk-um-open .p-popover,html.ndk-um-open .p-menu,html.ndk-um-open .p-tieredmenu,html.ndk-um-open .p-select-overlay,html.ndk-um-open .p-contextmenu,html.ndk-um-open [data-reka-popper-content-wrapper],html.ndk-um-open .comfyui-popup{z-index:2147482000 !important}
 .ndk-um-tools.plated{padding:var(--tb-pad,4px);border:1px solid var(--ndk-bar-bd,var(--ndk-border-strong));border-radius:var(--ndk-bar-r,99px);background:var(--ndk-bar-bg,rgba(14,16,22,.72));-webkit-backdrop-filter:blur(var(--ndk-bar-blur,10px));backdrop-filter:blur(var(--ndk-bar-blur,10px))}
 .ndk-tb-item{display:flex;align-items:center;flex:0 0 auto;position:relative;color:var(--ndk-bar-fg,#e8eaf0)}
+.ndk-um-titles{position:absolute;inset:0 0 auto;height:0;z-index:6;pointer-events:none}
+.ndk-um-titles[data-side=b]{inset:auto 0 0}
+.ndk-um-titles .ndk-tb-item{position:absolute}
+.ndk-tb-title{width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650;line-height:1.25;padding:4px 6px;user-select:none;color:var(--tb-fg,var(--ndk-bar-fg,#e8eaf0))}
+.ndk-tb-item.title[data-effect=glow] .ndk-tb-title{text-shadow:0 0 .48em currentColor}
+.ndk-tb-item.title[data-effect=shadow] .ndk-tb-title{text-shadow:0 2px 4px rgba(0,0,0,.85)}
 .ndk-tb-item.run{width:var(--run-width);min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
 .ndk-tb-item.run .ndk-gen,.ndk-tb-item.run .ndk-queue{gap:0}
 .ndk-tb-item.run::-webkit-scrollbar{display:none}

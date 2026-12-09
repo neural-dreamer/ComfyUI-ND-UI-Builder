@@ -5,7 +5,7 @@
 import { el } from "./core/dom.js";
 import { icon } from "./kit.js";
 import { section, row, numberInput, textInput, selectInput, segInput, toggleInput, rangeInput, colorInput, btn } from "./controls.js";
-import { uid, TB_SCALE, SEP_W, RUN_LAYOUT, normalizeLook } from "./model.js";
+import { uid, TB_SCALE, SEP_W, RUN_LAYOUT, TITLE_LAYOUT, TITLE_EFFECTS, TITLE_ALIGNS, human, normalizeLook } from "./model.js";
 import * as comfybar from "./comfybar.js";
 
 const CORNERS = (tr) => [["tl", tr("Top left")], ["tr", tr("Top right")], ["bl", tr("Bottom left")], ["br", tr("Bottom right")]];
@@ -21,7 +21,7 @@ export function installToolbar(E) {
     /** adds an item at `index` (the end by default); a ComfyUI one asks for the button first */
     E.tbAdd = (kind, index) => {
         if (kind === "comfy") { E.tbPick(null, index); return; }
-        const it = fresh(kind, kind === "run" ? { text: "", look: normalizeLook(), ...Object.fromEntries(RUN_LAYOUT.map(([k,,v]) => [k,v])) } : {});
+        const it = fresh(kind, kind === "run" ? { text: "", look: normalizeLook(), ...Object.fromEntries(RUN_LAYOUT.map(([k,,v]) => [k,v])) } : kind === "title" ? { text: E.tr("Title"), effect: "none", textAlign: "left", placement: "toolbar", ...Object.fromEntries(Object.entries(TITLE_LAYOUT).map(([k,[v]]) => [k,v])) } : {});
         E.change(null, (u) => { const l = u.view.toolbar.items; l.splice(index ?? l.length, 0, it); }, { inspector: false });
         E.tbSel = it.id; E.sel.clear(); show();
     };
@@ -49,6 +49,7 @@ export function toolbarTiles(E, body) {
     const grid = el("div", "nde-lib");
     const tiles = [
         ["run", tr("Run"), "bolt"],
+        ["title", tr("Title"), "text"],
         ["comfy", tr("ComfyUI button or block"), "crosshair", tr("Pick a button or a block on the top bar of ComfyUI; it will stand on the top panel of the ND UI mode")],
         ["sep", tr("Separator"), "distH", tr("A gap between the items, with a line if you like. Its width is a setting")],
         ["unload", tr("Unload models"), "unload", tr("A button that unloads the models from the memory (the same as Unload Models in ComfyUI)")],
@@ -137,11 +138,21 @@ export function startTbPick(E, { onPick, replaceId }) {
 
 /* ------------------------------------------------------------------ the ghost of the toolbar */
 /** makes the plate of the ghost interactive: select, drag to reorder, drag out to remove, drop from the library */
-export function wireGhost(plate, E) {
+export function wireGhost(plate, E, positioned = false) {
     const { tr } = E;
     plate.classList.add("editable");
     const items = () => [...plate.querySelectorAll(".ndk-tb-item:not(.ph)")];
-    const indexAt = (x, skip) => items().filter((n) => n !== skip).filter((n) => { const r = n.getBoundingClientRect(); return (r.left + r.right) / 2 < x; }).length;
+    const visualIndexAt = (x, list) => list.filter(n => {
+        const r = n.getBoundingClientRect();
+        return (r.left + r.right) / 2 < x;
+    }).length;
+    const indexAt = (x, skip) => {
+        const list = items().filter(n => n !== skip);
+        const all = E.ui.view.toolbar.items.filter(it => it.id !== skip?.dataset.id);
+        const slot = visualIndexAt(x, list);
+        if (list[slot]) return all.findIndex(it => it.id === list[slot].dataset.id);
+        return list.length ? all.findIndex(it => it.id === list.at(-1).dataset.id) + 1 : all.length;
+    };
     for (const n of items()) {
         n.classList.toggle("sel", n.dataset.id === E.tbSel);
         n.title = n.dataset.kind === "sep" ? tr("Separator") : n.title;
@@ -149,6 +160,7 @@ export function wireGhost(plate, E) {
             if (ev.button !== 0) return;
             ev.preventDefault(); ev.stopPropagation();
             E.tbSelect(n.dataset.id);
+            if (positioned) return;
             const x0 = ev.clientX, y0 = ev.clientY;
             let flo = null, mark = null, drag = false, out = false;
             const pr = plate.getBoundingClientRect();
@@ -165,7 +177,7 @@ export function wireGhost(plate, E) {
                 flo.style.transform = `translate(${e.clientX - x0}px,${e.clientY - y0}px)`;
                 out = e.clientY < pr.top - 50 || e.clientY > pr.bottom + 50 || e.clientX < pr.left - 80 || e.clientX > pr.right + 80;
                 flo.classList.toggle("remove", out);
-                const list = items().filter((q) => q !== n), i = indexAt(e.clientX, n);
+                const list = items().filter((q) => q !== n), i = visualIndexAt(e.clientX, list);
                 const ref = list[i] || list[list.length - 1];
                 const rr = ref ? ref.getBoundingClientRect() : pr;
                 mark.style.cssText += `;left:${(list[i] ? rr.left - 6 : rr.right + 5)}px;top:${rr.top}px;height:${rr.height}px;display:${out ? "none" : "block"}`;
@@ -179,6 +191,7 @@ export function wireGhost(plate, E) {
             window.addEventListener("pointermove", mv, true); window.addEventListener("pointerup", up, true);
         });
     }
+    if (positioned) return;
     // drop from the library
     plate.addEventListener("dragover", (e) => { if (e.dataTransfer?.types?.includes("application/x-nd-tbitem")) { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; plate.classList.add("over"); } });
     plate.addEventListener("dragleave", () => plate.classList.remove("over"));
@@ -224,7 +237,7 @@ export function toolbarSection(E, body) {
 export function toolbarItemSettings(E, body, it, lookControls) {
     const { tr } = E;
     const set = (key, fn, o) => E.change(key ? `tb:${it.id}:${key}` : null, (u) => { const i = itemOf(u, it.id); if (i) fn(i); }, o);
-    const titles = { run: tr("Run"), comfy: it.name || tr("ComfyUI button or block"), sep: tr("Separator"), unload: tr("Unload models"), unloadCache: tr("Unload models and cache") };
+    const titles = { title: tr("Title"), run: tr("Run"), comfy: it.name || tr("ComfyUI button or block"), sep: tr("Separator"), unload: tr("Unload models"), unloadCache: tr("Unload models and cache") };
     body.append(el("div", "nde-note", tr("Top bar item: change it here, drag it in the ghost to move it, drag it out of the panel to remove it.")));
     body.append(section(titles[it.kind], (b) => {
         if (it.kind === "comfy") {
@@ -240,6 +253,25 @@ export function toolbarItemSettings(E, body, it, lookControls) {
                 b.append(row(tr(label), numberInput({ value: it[key] ?? def, min, max, int: true,
                     onChange: v => set(null, i => { i[key] = v ?? def; }) })));
             }
+        } else if (it.kind === "title") {
+            const input = textInput({ value: it.text, onInput: v => set("text", i => { i.text = v; }, { light: true }) });
+            input.maxLength = 160;
+            b.append(row(tr("Text"), input));
+            for (const [key, label] of [["fontSize", "Font size"], ["width", "Width"]]) {
+                const [def, min, max] = TITLE_LAYOUT[key];
+                b.append(row(tr(label), numberInput({ value: it[key], min, max, int: true,
+                    onChange: v => set(null, i => { i[key] = v ?? def; }) })));
+            }
+            const aligns = TITLE_ALIGNS.map(v => [v, tr(human(v))]);
+            b.append(
+                row(tr("Text alignment"), selectInput(aligns, it.textAlign, v => set(null, i => { i.textAlign = v; }))),
+                row(tr("Block position"), selectInput([["toolbar", tr("In toolbar")], ...aligns],
+                    it.placement, v => set(null, i => { i.placement = v; })),
+                    tr("Aligns the Title block within the space between the tabs and toolbar controls.")),
+                colorRow(E, tr("Text colour"), it.fg, v => set(null, i => { i.fg = v; }))
+            );
+            b.append(row(tr("Text effect"), selectInput(TITLE_EFFECTS.map(v => [v, tr(human(v))]),
+                it.effect, v => set(null, i => { i.effect = v; }))));
         } else if (it.kind === "sep") {
             b.append(row(tr("Width"), numberInput({ value: it.w, min: SEP_W[0], max: SEP_W[1], int: true, onChange: (v) => set(null, (i) => { i.w = Math.max(SEP_W[0], Math.min(SEP_W[1], Math.round(v) || 14)); }) })));
             b.append(row(tr("Line"), toggleInput(it.line !== false, (v) => set(null, (i) => { i.line = v; }))));

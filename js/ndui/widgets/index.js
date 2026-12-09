@@ -24,7 +24,9 @@ import { tabbox } from "./tabbox.js";
 import { showany } from "./showany.js";
 import { variantsel } from "./variantsel.js";
 
-export const WIDGET_LIST = [number, slider, knob, seed, text, prompt, h3refprompt, dropdown, segmented, toggle, generate, runto, progress, queue, resolution, modelpicker, lora, lorapicker, viewer, audioplayer, videoplayer, simpleimage, imageinput, videoinput, audioinput, textout, uiscale, activity, nodeembed, showany, variantsel, panel, tabbox, spoiler, heading, textblock, divider, image, tabs];
+import { themeSwitch } from "./theme_switch.js";
+
+export const WIDGET_LIST = [number, slider, knob, seed, text, prompt, h3refprompt, dropdown, segmented, toggle, themeSwitch, generate, runto, progress, queue, resolution, modelpicker, lora, lorapicker, viewer, audioplayer, videoplayer, simpleimage, imageinput, videoinput, audioinput, textout, uiscale, activity, nodeembed, showany, variantsel, panel, tabbox, spoiler, heading, textblock, divider, image, tabs];
 export const WIDGETS = new Map(WIDGET_LIST.map((d) => [d.type, d]));
 export const GROUPS = ["Inputs", "Run", "Results", "Layout"];
 export const defOf = (type) => WIDGETS.get(type) || null;

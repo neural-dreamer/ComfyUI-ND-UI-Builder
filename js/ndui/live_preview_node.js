@@ -385,7 +385,7 @@ export function setupLivePreview(node) {
     // new frames; the low-rate check covers mode, wiring and canvas visibility.
     const off = subscribe(sync), timer = setInterval(sync,180);
     const offHost = host.subscribe(kind => {
-        if (kind === "rebuild") colors = tokensOf(host.ui);
+        if (kind === "rebuild" || kind === "theme") colors = tokensOf(host.ui);
         else if (kind === "lang") {
             waiting = host.tr("Waiting for the live preview");
             connect = host.tr("Connect the live pin of an ND UI Live Bridge");

@@ -121,7 +121,7 @@ export function defaultUi() {
 
 // the page tabs: shown or not, on top or at the bottom, aligned left / centre / right (the old view.showTabs becomes tabs.show)
 // ---- the toolbar of the top panel in the ND UI mode ----
-export const TB_KINDS = ["comfy", "unload", "unloadCache", "sep", "run"];
+export const TB_KINDS = ["comfy", "unload", "unloadCache", "sep", "run", "title"];
 export const TB_STYLES = ["native", "pill", "flat"];
 export const TB_SCALE = [50, 250];
 export const SEP_W = [2, 200];
@@ -184,6 +184,10 @@ export const RUN_LAYOUT = [
     ["gapStatus", "Queue count to status gap", 6, 0, 100],
     ["gapClear", "Status to Clear gap", 8, 0, 100],
 ];
+export const TITLE_LAYOUT = { width: [240, 60, 900], fontSize: [22, 10, 64] };
+export const TITLE_ALIGNS = ["left", "center", "right"];
+export const TITLE_EFFECTS = ["none", "glow", "shadow"];
+
 function normalizeToolbar(t, old) {
     const tb = isObj(t) ? t : {};
     const seen = new Set();
@@ -207,6 +211,13 @@ function normalizeToolbar(t, old) {
             it.look = normalizeLook(r.look);
             for (const [key, , def, lo, hi] of RUN_LAYOUT) it[key] = int(r[key] ?? def, def, lo, hi);
         }
+        if (r.kind === "title") {
+            it.text = str(r.text, "", 160);
+            it.effect = oneOf(r.effect, TITLE_EFFECTS, "none");
+            it.textAlign = oneOf(r.textAlign, TITLE_ALIGNS, "left");
+            it.placement = oneOf(r.placement, ["toolbar", ...TITLE_ALIGNS], "toolbar");
+            for (const [key, [def, min, max]] of Object.entries(TITLE_LAYOUT)) it[key] = int(r[key] ?? def, def, min, max);
+        }
         it.bg = color(r.bg) || ""; it.fg = color(r.fg) || ""; it.border = color(r.border) || "";
         items.push(it);
     }
@@ -228,15 +239,73 @@ function normalizeTabs(t, legacyShow) {
     };
 }
 
+export const THEME_IDS = ["midnight", "studio", "neon", "comfyui", "glass", "sakura", "limenoir", "mono", "frost", "custom"];
+export const MAX_THEME_PRESETS = 100;
+
+function normalizeAppearance(raw) {
+    const theme = isObj(raw.theme) ? raw.theme : {};
+    const kit = isObj(raw.kit) ? raw.kit : {};
+    const custom = isObj(theme.custom) ? theme.custom : {};
+    const overrides = {};
+    if (isObj(theme.overrides)) for (const [k, v] of Object.entries(theme.overrides)) {
+        if (/^[a-z0-9-]{1,24}$/.test(k) && isColor(v)) overrides[k] = v.toLowerCase();
+    }
+    return {
+        theme: {
+            id: oneOf(theme.id, THEME_IDS, "midnight"), overrides,
+            borders: theme.borders !== false, shadow: normalizeShadow(theme.shadow),
+            custom: { accent: color(custom.accent) || "#7757fa", bg: color(custom.bg) || "#0e1014" },
+            frost: normalizeFrost(theme.frost),
+        },
+        kit: {
+            style: oneOf(kit.style, STYLES, "soft"),
+            shape: oneOf(kit.shape, SHAPES, "rounded"),
+            font: oneOf(kit.font, ["inter", "system"], "inter"),
+            scale: int(kit.scale, 100, ...SCALE_RANGE),
+            density: oneOf(kit.density, DENSITIES, "comfortable"),
+        },
+        background: normalizeBg(raw.background),
+        nodeBg: color(raw.nodeBg),
+        bar: normalizeBar(raw.bar),
+    };
+}
+
+export function captureAppearance(ui) {
+    return normalizeAppearance({ theme: ui.theme, kit: ui.kit, background: ui.page.bg, nodeBg: ui.view.nodeBg, bar: ui.view.bar });
+}
+
+export function applyThemePreset(ui, id) {
+    const saved = ui.themePresets.find(p => p.id === id);
+    if (!saved && (!THEME_IDS.includes(id) || id === "custom")) return false;
+    const appearance = normalizeAppearance(saved || { theme: { id } });
+    ui.theme = appearance.theme;
+    ui.kit = appearance.kit;
+    ui.page.bg = appearance.background;
+    ui.view.nodeBg = appearance.nodeBg;
+    ui.view.bar = appearance.bar;
+    ui.activeTheme = saved ? saved.id : "";
+    return true;
+}
+
+function normalizeThemePresets(items) {
+    const out = [], ids = new Set();
+    for (const item of Array.isArray(items) ? items : []) {
+        if (!isObj(item) || typeof item.id !== "string" || !/^theme-[a-z0-9]{1,32}$/.test(item.id) || ids.has(item.id)) continue;
+        const name = str(item.name, "", 60).trim();
+        if (!name) continue;
+        ids.add(item.id);
+        out.push({ id: item.id, name, ...normalizeAppearance(item) });
+        if (out.length === MAX_THEME_PRESETS) break;
+    }
+    return out;
+}
+
 export function normalizeNdUi(raw) {
     const r = isObj(raw) ? raw : {};
     const page = isObj(r.page) ? r.page : {};
-    const theme = isObj(r.theme) ? r.theme : {};
-    const kit = isObj(r.kit) ? r.kit : {};
     const view = isObj(r.view) ? r.view : {};
-    const ov = {};
-    if (isObj(theme.overrides)) for (const [k, v] of Object.entries(theme.overrides)) if (/^[a-z0-9-]{1,24}$/.test(k) && isColor(v)) ov[k] = v.toLowerCase();
-    const custom = isObj(theme.custom) ? theme.custom : {};
+    const appearance = normalizeAppearance({ theme: r.theme, kit: r.kit, background: page.bg, nodeBg: view.nodeBg, bar: view.bar });
+    const themePresets = normalizeThemePresets(r.themePresets);
 
     const ui = {
         v: SCHEMA,
@@ -244,17 +313,13 @@ export function normalizeNdUi(raw) {
         page: {
             w: int(page.w, 1280, PAGE_MIN, PAGE_MAX),
             h: int(page.h, 720, PAGE_MIN, PAGE_MAX),
-            bg: normalizeBg(page.bg),
+            bg: appearance.background,
             radius: int(page.radius, 14, 0, 48),
         },
-        theme: { borders: theme.borders !== false, shadow: normalizeShadow(theme.shadow), id: oneOf(theme.id, ["midnight", "studio", "neon", "comfyui", "glass", "sakura", "limenoir", "mono", "frost", "custom"], "midnight"), overrides: ov, custom: { accent: color(custom.accent) || "#7757fa", bg: color(custom.bg) || "#0e1014" }, frost: normalizeFrost(theme.frost) },
-        kit: {
-            style: oneOf(kit.style, STYLES, "soft"),
-            shape: oneOf(kit.shape, SHAPES, "rounded"),
-            font: oneOf(kit.font, ["inter", "system"], "inter"),
-            scale: clamp(int(kit.scale, 100), SCALE_RANGE[0], SCALE_RANGE[1]),
-            density: oneOf(kit.density, DENSITIES, "comfortable"),
-        },
+        theme: appearance.theme,
+        kit: appearance.kit,
+        themePresets,
+        activeTheme: themePresets.some(p => p.id === r.activeTheme) ? r.activeTheme : "",
         view: {
             fullscreen: oneOf(view.fullscreen, ["window", "screen"], "window"),
             fit: oneOf(view.fit, ["proportions", "fill", "adaptive"], "proportions"),
@@ -268,12 +333,12 @@ export function normalizeNdUi(raw) {
             logo: { corner: oneOf(isObj(view.logo) ? view.logo.corner : "", ["tl", "tr", "bl", "br"], "tl"), dim: isObj(view.logo) && view.logo.dim === true },
             save: { show: !isObj(view.save) || view.save.show !== false, corner: oneOf(isObj(view.save) ? view.save.corner : "", ["tl", "tr", "bl", "br"], "tr"), ext: cleanExt(isObj(view.save) ? view.save.ext : "") },
             progressBar: normalizeProgressBar(view.progressBar),
-            bar: normalizeBar(view.bar),                   // the look of the top panel: shape, colours, opacity, blur
+            bar: appearance.bar,                   // the look of the top panel: shape, colours, opacity, blur
             toolbar: normalizeToolbar(view.toolbar, view.unload),   // the buttons and blocks on the top panel (ComfyUI buttons, memory buttons, separators)
             gap: int(view.gap, BAR_GAP_DEF, BAR_GAP_MIN, BAR_GAP_MAX),   // the room between the buttons of the top panel and the tabs (px)
             grid: oneOf(Number(view.grid), GRID_STEPS, 8),
             snap: view.snap !== false,
-            nodeBg: color(view.nodeBg),
+            nodeBg: appearance.nodeBg,
             page: str(view.page, "", 40),
             lang: str(view.lang, "auto", 8),
             modePage: str(view.modePage, "", 40),

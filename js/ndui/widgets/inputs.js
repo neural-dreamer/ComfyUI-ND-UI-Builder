@@ -131,15 +131,16 @@ export const slider = {
             unit.textContent = ctx.prop("unit") || ""; unit.style.display = unit.textContent ? "" : "none";
             field.style.width = unit.textContent ? "92px" : "";
         };
-        const fromX = (e, s) => {
+        const fromX = (e) => {
             const r = range(ctx, "value");
             const [lo, hi] = bounds(r);
             const rect = track.getBoundingClientRect();
+            if (!rect.width) return;
             const p = clampN((e.clientX - rect.left) / rect.width, 0, 1);
             commit(ctx, "value", lo + p * (hi - lo), r);
             show();
         };
-        dragger(track, { start(e) { track.classList.add("drag"); fromX(e); return {}; }, move: fromX, end() { track.classList.remove("drag"); } });
+        dragger(track, { start(e) { e.preventDefault(); track.classList.add("drag"); fromX(e); return {}; }, move: fromX, end() { track.classList.remove("drag"); } });
         track.addEventListener("dblclick", () => {
             const r = range(ctx, "value");
             const d = ctx.prop("default");

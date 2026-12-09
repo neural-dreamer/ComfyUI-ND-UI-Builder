@@ -378,6 +378,12 @@ export const KIT_CSS = `
 .ndk-unit{flex:0 0 auto;padding-right:10px;color:var(--ndk-faint);font-size:12px}
 .ndk-scrub{cursor:ew-resize}
 /* slider */
+.ndk-stage:not(.ndk-edit) .ndk-w[data-type="slider"],.ndk-sl-track{user-select:none;-webkit-user-select:none}
+.ndk-sl .ndk-input{user-select:text;-webkit-user-select:text}
+.ndk-sl-thumb,.ndk-sl-fill{pointer-events:none}
+.ndk-theme-select{width:100%;height:var(--ndk-ctl);padding:0 10px;background:var(--ndk-field-bg);border:1px solid var(--ndk-field-border);border-radius:var(--ndk-rm);color:var(--ndk-value);cursor:pointer}
+.ndk-theme-select option{background:var(--ndk-bg);color:var(--ndk-value)}
+.ndk-theme-select:disabled{cursor:default}
 .ndk-sl{display:flex;align-items:center;gap:12px;height:var(--ndk-ctl)}
 .ndk-sl-track{position:relative;flex:1 1 auto;height:6px;border-radius:99px;background:var(--ndk-s3);cursor:pointer;touch-action:none}
 .ndk-sl-track::before{content:"";position:absolute;inset:-12px 0}
@@ -458,8 +464,8 @@ button.ndk-ref-row:is(.sel,:hover){background:var(--ndk-accent-soft)}
 .ndk-panel-title{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ndk-ptitle,var(--ndk-text));border-bottom:1px solid var(--ndk-border);user-select:none}
 .ndk-panel-title::before{content:"";width:3px;height:14px;border-radius:2px;background:var(--ndk-grad,var(--ndk-accent));box-shadow:var(--ndk-glow)}
 .ndk-heading{margin:0;font-weight:600;color:var(--ndk-value);letter-spacing:-.01em;line-height:1.2}
-.ndk-copy{color:var(--ndk-muted);line-height:1.5;white-space:pre-wrap;overflow:hidden}
-.ndk-copy b{color:var(--ndk-text);font-weight:600}
+.ndk-copy{color:var(--ndk-copy-color,var(--ndk-muted));line-height:1.5;white-space:pre-wrap;overflow:hidden}
+.ndk-copy b{color:var(--ndk-copy-color,var(--ndk-text));font-weight:600}
 .ndk-div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .ndk-div::before{content:"";background:var(--ndk-border-strong);width:100%;height:var(--ndk-dth,1px);border-radius:2px}
 .ndk-div.v::before{width:var(--ndk-dth,1px);height:100%}

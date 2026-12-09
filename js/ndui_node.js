@@ -69,6 +69,7 @@ function setupNode(node) {
         S.view = new PageView(stage, {
             ui: ui(), mode: "run", kind: "node", fit: ui().view.fit === "adaptive" ? "adaptive" : "proportions", tr, open: S.host.open,
             onPage: (id) => { S.host.pageChanged(id, S); renderStrip(); },
+            onTheme: id => S.host.chooseTheme(id),
             onChange: () => {},
         });
         renderStrip();
@@ -113,6 +114,7 @@ function setupNode(node) {
     function follow(kind, src) {
         if (src === S) return;
         if (kind === "rebuild") rebuild();
+        else if (kind === "theme") { applyTheme(); S.view?.refresh(); renderStrip(); }
         else if (kind === "page") { if (S.view && S.view.page !== S.host.cur) S.view.setPage(S.host.cur); renderStrip(); }
         else if (kind === "lang") { renderStrip(); S.view?.refresh(); emptyHint(); }
     }
