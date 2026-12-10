@@ -1058,6 +1058,10 @@
   "Text alignment": "文本对齐",
   "Block position": "区块位置",
   "In toolbar": "位于工具栏内",
-  "Aligns the Title block within the space between the tabs and toolbar controls.": "在标签页与工具栏控件之间的空余位置放置标题区块。"
+  "Aligns the Title block within the space between the tabs and toolbar controls.": "在标签页与工具栏控件之间的空余位置放置标题区块。",
+  "Prompt format: MOSS-Image uses pixel boxes counted from the canvas center, Ideogram 4.6 uses 0–1000 boxes counted from the top-left corner": "提示词格式：MOSS-Image 使用以画布中心为原点的像素边界框，Ideogram 4.6 使用以左上角为原点的 0–1000 边界框",
+  "Show output format": "显示输出格式",
+  "Show the prompt format switch (MOSS-Image or Ideogram 4.6) above the editor. Needs a node with the output_mode setting.": "在编辑器上方显示提示词格式切换（MOSS-Image 或 Ideogram 4.6）。需要带有 output_mode 设置的节点。",
+  "The output format is set by a wire": "输出格式由连线决定"
  }
 }

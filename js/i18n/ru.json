@@ -1058,6 +1058,10 @@
   "Text alignment": "Выравнивание текста",
   "Block position": "Положение блока",
   "In toolbar": "В ряду панели",
-  "Aligns the Title block within the space between the tabs and toolbar controls.": "Размещает блок заголовка в свободном пространстве между вкладками и элементами панели."
+  "Aligns the Title block within the space between the tabs and toolbar controls.": "Размещает блок заголовка в свободном пространстве между вкладками и элементами панели.",
+  "Prompt format: MOSS-Image uses pixel boxes counted from the canvas center, Ideogram 4.6 uses 0–1000 boxes counted from the top-left corner": "Формат промпта: MOSS-Image использует боксы в пикселях от центра холста, Ideogram 4.6 — боксы 0–1000 от левого верхнего угла",
+  "Show output format": "Показывать формат вывода",
+  "Show the prompt format switch (MOSS-Image or Ideogram 4.6) above the editor. Needs a node with the output_mode setting.": "Показывать над редактором переключатель формата промпта (MOSS-Image или Ideogram 4.6). Нужна нода с настройкой output_mode.",
+  "The output format is set by a wire": "Формат вывода задан проводом"
  }
 }

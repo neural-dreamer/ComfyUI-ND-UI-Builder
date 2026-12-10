@@ -221,6 +221,7 @@ Draw, move, resize and reorder boxes and edit captions, exact text and palettes 
 |---|---|---|
 | Show resolution | off | Show width and height in the layout editor. |
 | Show background toggle | off | Show the background on/off switch when an image is connected. |
+| Show output format | on | Show the prompt format switch (MOSS-Image or Ideogram 4.6) above the editor. Needs a node with the output_mode setting. |
 
 ## Run
 

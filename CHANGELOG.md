@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- **Layout Prompt** shows an **Output format** switch (**MOSS-Image** / **Ideogram 4.6**) above the editor when the bound ND Layout Prompt node has the `output_mode` setting. It writes the node's own setting, so the choice is saved with the workflow and stays in sync with the graph. The editor's boxes are the same in both modes (only the node's `prompt` text changes). The switch is hidden for older nodes, disabled while the setting is wired, and can be turned off with **Show output format**.
+
 ## 1.4.0
 
 - Added **Layout Prompt** under Inputs for the **ND Layout Prompt** node in Neural Dreamer Nodes 1.6.0. Draw, move, resize and reorder boxes and edit their captions, types, text and palettes. The graph and panel share the layout saved in the workflow.
