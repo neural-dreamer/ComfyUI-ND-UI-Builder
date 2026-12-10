@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.3.0-7c5cff" alt="version 1.3.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
+<img src="https://img.shields.io/badge/version-1.4.0-7c5cff" alt="version 1.4.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
 </p>
 
 # ComfyUI ND UI Builder
@@ -14,12 +14,9 @@
 
 ![面板](docs/images/zh/02_panel_result.webp)
 
-## 1.3.0 更新
+## 1.4.0 更新
 
-- **将主题保存到工作流。** 打开 **编辑器 → 设置 → 主题**，调整外观，输入名称，然后点击 **另存为主题**。在 **已保存的主题** 中切换主题，或点击 **更新已保存的主题** 保存后续修改。保存编辑器和 ComfyUI 工作流后，所有主题会随工作流一起分享。
-- **指定用户可用的主题。** 从布局组添加 **主题切换器**，在 **可用主题** 中勾选内置或已保存的主题。
-- **设置文字样式。** 在顶部工具栏添加 **标题**，可设置文字、字号、颜色、发光或阴影，并可单独设置文字对齐和区块位置。文本块可独立设置文字颜色。
-- **拖动滑块时可避免选中周围的文字。** 数值仍可手动输入。
+- **在面板中编辑图像布局。** 添加 **输入 → 布局提示词**，绑定到 **ND Layout Prompt**，即可为对象、角色和文字绘制边界框。需要 Neural Dreamer Nodes 1.6.0 或更高版本。 [控件文档](docs/zh/12-neural-dreamer-nodes.md)
 
 [更新日志](CHANGELOG.md)
 
@@ -62,7 +59,7 @@
 
 重启 ComfyUI 并刷新页面（Ctrl+F5）。**Run** 旁边会出现 **ND UI** 和 **Edit** 两个按钮。没有 Python 依赖。已在 ComfyUI 前端 1.55 和 1.57 上测试。
 
-部分控件（Images Input、视频 / 音频输入、LoRA 堆栈、Show Any As Text、变体预览）使用配套插件 [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes) 的节点，需要 1.3.1 或更高版本（H3 Temporal LoRA 堆栈的时间设置需要 1.4.0）。没有它 Builder 也能工作。
+部分控件（Images Input、视频 / 音频输入、LoRA 堆栈、Show Any As Text、变体预览）使用配套插件 [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes) 的节点，需要 1.3.1 或更高版本（H3 Temporal LoRA 堆栈的时间设置需要 1.4.0）。布局提示词控件需要 Neural Dreamer Nodes 1.6.0 或更高版本。Builder 可独立于配套插件使用。
 
 ## 快速开始
 

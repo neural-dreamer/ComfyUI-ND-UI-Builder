@@ -3,7 +3,6 @@
 // ND UI widgets — choices: Dropdown (a list with search), Segmented, Tabs (the pages of the panel).
 import { el, icon, popup } from "./util.js";
 
-const optText = (o) => String(o);
 // "folder/sub/name.safetensors" -> ["folder/sub/", "name.safetensors"]
 function splitPath(s) {
     const i = Math.max(s.lastIndexOf("/"), s.lastIndexOf("\\"));
@@ -20,12 +19,13 @@ function highlight(box, text, q) {
 }
 
 // The list: filter by every word typed, a window of rows (any number of items), keyboard: arrows, Enter, Esc.
-export function openList(ctx, anchor, { options, current, onPick, search = true, footer }) {
+export function openList(ctx, anchor, { options, current, onPick, search = true, footer, prefix, optionText = String, splitPaths = true, layerRows }) {
     const ROW = 32;
-    return popup(ctx, anchor, {
+    let updateLayers;
+    const handle = popup(ctx, anchor, {
         width: Math.max(anchor.offsetWidth, 260),
         build(box, close) {
-            let items = options.map((o, i) => ({ o, s: optText(o), i }));
+            let items = options.map((o, i) => ({ o, s: optionText(o), i }));
             let shown = items, hot = Math.max(0, items.findIndex((x) => x.o === current));
             const inputRow = el("div", "ndk-pop-search");
             const input = el("input"); input.placeholder = ctx.tr("Search…"); input.spellcheck = false;
@@ -47,20 +47,47 @@ export function openList(ctx, anchor, { options, current, onPick, search = true,
                     const it = shown[k];
                     const row = el("div", `ndk-pop-row${it.o === current ? " sel" : ""}${k === hot ? " hot" : ""}`);
                     row.style.cssText = `position:absolute;left:0;right:0;top:${k * ROW}px`;
-                    const [dir, name] = splitPath(it.s);
+                    const decoration = prefix?.(it.o);
+                    if (decoration) row.append(decoration);
+                    const [dir, name] = splitPaths ? splitPath(it.s) : ["", it.s];
                     if (dir) { const i = el("i"); highlight(i, dir, q); row.append(i); }
                     const n = el("span"); highlight(n, name, q); row.append(n);
                     row.title = it.s;
-                    row.addEventListener("pointerdown", (e) => { e.preventDefault(); onPick(it.o); close(); });
-                    row.addEventListener("pointermove", () => { if (hot !== k) { hot = k; paint(); } });
+                    if (layerRows) {
+                        layerRows.decorate(row, it.o);
+                        row.addEventListener("pointerdown", (e) => layerRows.start(e, list, it.o, close));
+                    } else {
+                        row.addEventListener("pointerdown", (e) => { e.preventDefault(); onPick(it.o); close(); });
+                        row.addEventListener("pointermove", () => { if (hot !== k) { hot = k; paint(); } });
+                    }
                     sizer.append(row);
                 }
             };
-            const refilter = () => {
+            const filter = () => {
                 const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-                shown = words.length ? items.filter((x) => words.every((w) => x.s.toLowerCase().includes(w))) : items;
+                return words.length ? items.filter((x) => words.every((w) => x.s.toLowerCase().includes(w))) : items;
+            };
+            const updateCount = () => { foot.textContent = `${shown.length} / ${items.length}`; };
+            const refilter = () => {
+                shown = filter();
                 hot = 0; list.scrollTop = 0; paint();
-                foot.textContent = `${shown.length} / ${items.length}`;
+                updateCount();
+            };
+            if (layerRows) updateLayers = (next, selected) => {
+                current = selected;
+                items = next.map((o, i) => ({ o, s: optionText(o), i }));
+                shown = filter();
+                if (!shown.some((item) => item.o === current)) {
+                    input.value = "";
+                    shown = items;
+                }
+                hot = Math.max(0, shown.findIndex((item) => item.o === current));
+                paint();
+                const top = hot * ROW;
+                if (top < list.scrollTop) list.scrollTop = top;
+                else if (top + ROW > list.scrollTop + list.clientHeight) list.scrollTop = top + ROW - list.clientHeight;
+                paint();
+                updateCount();
             };
             list.addEventListener("scroll", paint);
             input.addEventListener("input", refilter);
@@ -88,6 +115,16 @@ export function openList(ctx, anchor, { options, current, onPick, search = true,
             });
         },
     });
+    return layerRows ? { ...handle, updateLayers } : handle;
+}
+
+export function createDropdownField() {
+    const field = el("div", "ndk-field ndk-dd");
+    field.tabIndex = 0;
+    field.setAttribute("role", "combobox");
+    const label = el("span", "ndk-dd-val");
+    field.append(label, icon("chevD", 16));
+    return { field, label };
 }
 
 export const dropdown = {
@@ -99,10 +136,7 @@ export const dropdown = {
         { id: "search", kind: "bool", label: "Search", def: true, hint: "A search field above long lists." },
     ],
     mount(ctx) {
-        const f = el("div", "ndk-field ndk-dd");
-        f.tabIndex = 0; f.setAttribute("role", "combobox");
-        const val = el("span", "ndk-dd-val");
-        f.append(val, icon("chevD", 16));
+        const { field: f, label: val } = createDropdownField();
         ctx.body.append(f);
         const show = () => {
             const v = ctx.get("value");

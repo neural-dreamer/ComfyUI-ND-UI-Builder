@@ -15,6 +15,7 @@ Thank you for your interest in **ComfyUI ND UI Builder**.
 - Keep changes focused, explain them in the pull request and update the documentation when behaviour changes.
 - New source files start with `SPDX-License-Identifier: AGPL-3.0-only` and the copyright line of the author of the file.
 - Interface texts are English keys with translations in `js/i18n/ru.json` and `js/i18n/zh.json`; `python3 tools/i18n_tool.py check` must pass.
+- Companion widgets can bind a whole node with a typed data slot. The Layout Prompt widget mounts the editor through the node's public `ndApi` (`kind: "layout-prompt"`, `version: 1`). It passes the panel language and cleans up the mounted view on unbind, rebind, or removal.
 - Tests are in `tools/bench` (see `tools/bench/README.md`); run the relevant ones before you submit.
 
 Questions about the license or the agreement: ivan.kvento@gmail.com.

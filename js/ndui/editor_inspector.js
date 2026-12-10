@@ -15,6 +15,7 @@ import { isStackNode } from "./lora/stack_view.js";
 import { isLoadImagesNode } from "./widgets/imageinput.js";
 import { isShowAnyNode } from "./widgets/showany.js";
 import { isVariantNode } from "./widgets/variantsel.js";
+import { isLayoutPromptNode } from "./widgets/layout_prompt.js";
 import { isLoaderNode } from "./media/trim_view.js";
 import { TEMPLATES, addTemplatePage, download, parsePreset } from "./presets.js";
 import { toast } from "./core/dom.js";
@@ -24,8 +25,8 @@ import { progressSection } from "./editor_progress.js";
 import { templatesTab } from "./editor_templates.js";
 import { editorLookTab } from "./editor_look.js";
 
-const DATA_NAMES = { images: "pictures", live: "live frames", progress: "progress", text: "text", audio: "sounds", video: "videos", lorastack: "ND LoRA Stack node", anynode: "any node", videoload: "ND Load Video node", audioload: "ND Load Audio node", loadimages: "ND Load Images node", showany: "ND Show Any As Text node", variantsel: "ND Variant Preview Selector node" };
-const DATA_NODE_OK = { lorastack: (node) => isStackNode(node), videoload: (node) => isLoaderNode(node, "video"), audioload: (node) => isLoaderNode(node, "audio"), loadimages: (node) => isLoadImagesNode(node), showany: (node) => isShowAnyNode(node), variantsel: (node) => isVariantNode(node), anynode: () => true };
+const DATA_NAMES = { images: "pictures", live: "live frames", progress: "progress", text: "text", audio: "sounds", video: "videos", lorastack: "ND LoRA Stack node", anynode: "any node", videoload: "ND Load Video node", audioload: "ND Load Audio node", loadimages: "ND Load Images node", showany: "ND Show Any As Text node", variantsel: "ND Variant Preview Selector node", layoutprompt: "ND Layout Prompt node" };
+const DATA_NODE_OK = { lorastack: (node) => isStackNode(node), videoload: (node) => isLoaderNode(node, "video"), audioload: (node) => isLoaderNode(node, "audio"), loadimages: (node) => isLoadImagesNode(node), showany: (node) => isShowAnyNode(node), variantsel: (node) => isVariantNode(node), layoutprompt: isLayoutPromptNode, anynode: () => true };
 const LANGS = [["auto", "Auto"], ["en", "English"], ["ru", "Русский"], ["zh", "中文"]];
 
 export function renderInspector(E, host) {
@@ -496,7 +497,7 @@ function openBindPopup(E, w, s, anchor) {
                     r.append(icon("cube", 15), el("span", "nde-pn", node.title || node.type), el("span", "nde-pv", node.comfyClass || node.type));
                     addRow(g, r, `${node.title || ""} ${node.type || ""} ${node.comfyClass || ""}`, () => E.bindData(w, s.id, entry, s.data));
                 }
-                if (!total) list.append(el("div", "nde-empty", tr(s.data === "lorastack" ? "No ND LoRA Stack node linked yet. Pick it on the canvas." : s.data === "videoload" ? "No ND Load Video node linked yet. Pick it on the canvas." : s.data === "audioload" ? "No ND Load Audio node linked yet. Pick it on the canvas." : s.data === "loadimages" ? "No ND Load Images node linked yet. Pick it on the canvas." : s.data === "showany" ? "No ND Show Any As Text node linked yet. Pick it on the canvas." : s.data === "variantsel" ? "No ND Variant Preview Selector node linked yet. Pick it on the canvas." : s.data === "anynode" ? "No nodes linked yet. Pick the node whose own interface you want to show." : "No nodes linked yet. Pick the node that shows or saves the picture (Preview Image, Save Image...).")));
+                if (!total) list.append(el("div", "nde-empty", tr(s.empty ?? (s.data === "lorastack" ? "No ND LoRA Stack node linked yet. Pick it on the canvas." : s.data === "videoload" ? "No ND Load Video node linked yet. Pick it on the canvas." : s.data === "audioload" ? "No ND Load Audio node linked yet. Pick it on the canvas." : s.data === "loadimages" ? "No ND Load Images node linked yet. Pick it on the canvas." : s.data === "showany" ? "No ND Show Any As Text node linked yet. Pick it on the canvas." : s.data === "variantsel" ? "No ND Variant Preview Selector node linked yet. Pick it on the canvas." : s.data === "anynode" ? "No nodes linked yet. Pick the node whose own interface you want to show." : "No nodes linked yet. Pick the node that shows or saves the picture (Preview Image, Save Image...)."))));
                 foot = el("div", "nde-param"); foot.style.borderTop = "1px solid var(--ndk-border)";
                 foot.append(icon("crosshair", 15), el("span", "nde-pn", tr("Pick a node on the canvas")));
                 foot.addEventListener("click", () => { close(); E.pickNode((entry) => { if (okNode(findSource(entry))) E.bindData(w, s.id, entry, s.data); }); });

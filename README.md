@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.3.0-7c5cff" alt="version 1.3.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
+<img src="https://img.shields.io/badge/version-1.4.0-7c5cff" alt="version 1.4.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
 </p>
 
 # ComfyUI ND UI Builder
@@ -14,12 +14,9 @@ Build your own clean control panel for any ComfyUI workflow. Bind big, friendly 
 
 ![The panel](docs/images/en/02_panel_result.webp)
 
-## New in 1.3.0
+## New in 1.4.0
 
-- **Save a workflow theme.** Open **Editor → Settings → Theme**, configure the appearance, enter a name, and click **Save as theme**. Use **Saved themes** to switch between presets, and **Update saved theme** to keep later edits. Save the editor and the ComfyUI workflow to share all of its themes.
-- **Choose which themes viewers can use.** Add **Theme switcher** under **Layout** and check the built-in or saved themes under **Available themes**.
-- **Style text.** Add **Title** from **Top bar** to set a workflow title, size, colour, and optional glow or shadow. Set **Text alignment** inside the title and **Block position** along the bar. Set **Text colour** on a **Text block** to use a custom colour.
-- **Drag sliders without selecting nearby text.** The numeric field still supports direct editing.
+- **Edit image layouts from the panel.** Add **Inputs → Layout Prompt** and bind it to **ND Layout Prompt**. Draw and label boxes for objects, characters and text. Requires Neural Dreamer Nodes 1.6.0 or newer. [Layout Prompt documentation](docs/en/12-neural-dreamer-nodes.md)
 
 [Changelog](CHANGELOG.md)
 
@@ -62,7 +59,7 @@ The tutorials have **English, Russian and Chinese** audio tracks, the promo has 
 
 Restart ComfyUI and reload the page (Ctrl+F5). Two buttons, **ND UI** and **Edit**, appear next to **Run**. No Python dependencies. Tried on the ComfyUI frontend 1.55 and 1.57.
 
-Some widgets (Images Input, Video / Audio Input, LoRA Stack, Show Any As Text, Variant Preview) use the nodes of the companion pack [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes), version 1.3.1 or newer (1.4.0 for the time settings of the H3 Temporal LoRA stack). The Builder works without it.
+Some widgets (Images Input, Video / Audio Input, LoRA Stack, Show Any As Text, Variant Preview) use the nodes of the companion pack [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes), version 1.3.1 or newer (1.4.0 for the time settings of the H3 Temporal LoRA stack). The Layout Prompt widget requires Neural Dreamer Nodes 1.6.0 or newer. The Builder works without the companion pack.
 
 ## Quick start
 

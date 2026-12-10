@@ -381,9 +381,6 @@ export const KIT_CSS = `
 .ndk-stage:not(.ndk-edit) .ndk-w[data-type="slider"],.ndk-sl-track{user-select:none;-webkit-user-select:none}
 .ndk-sl .ndk-input{user-select:text;-webkit-user-select:text}
 .ndk-sl-thumb,.ndk-sl-fill{pointer-events:none}
-.ndk-theme-select{width:100%;height:var(--ndk-ctl);padding:0 10px;background:var(--ndk-field-bg);border:1px solid var(--ndk-field-border);border-radius:var(--ndk-rm);color:var(--ndk-value);cursor:pointer}
-.ndk-theme-select option{background:var(--ndk-bg);color:var(--ndk-value)}
-.ndk-theme-select:disabled{cursor:default}
 .ndk-sl{display:flex;align-items:center;gap:12px;height:var(--ndk-ctl)}
 .ndk-sl-track{position:relative;flex:1 1 auto;height:6px;border-radius:99px;background:var(--ndk-s3);cursor:pointer;touch-action:none}
 .ndk-sl-track::before{content:"";position:absolute;inset:-12px 0}
@@ -425,6 +422,7 @@ button.ndk-ref-row:is(.sel,:hover){background:var(--ndk-accent-soft)}
 .ndk-area{height:100%}
 /* dropdown */
 .ndk-dd{cursor:pointer;padding:0 6px 0 12px;gap:6px;user-select:none}
+.ndk-dd[aria-disabled="true"]{cursor:default}
 .ndk-dd-val{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;color:var(--ndk-value)}
 .ndk-dd-val i{font-style:normal;color:var(--ndk-faint);font-weight:400}
 .ndk-dd .ndk-ic{color:var(--ndk-muted)}

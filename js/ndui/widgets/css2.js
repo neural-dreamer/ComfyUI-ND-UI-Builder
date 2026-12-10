@@ -10,7 +10,7 @@ export const EXTRA_CSS = `
 .ndk-btn.primary{border-color:transparent;background:var(--ndk-grad-btn,linear-gradient(180deg,var(--ndk-accent-hi),var(--ndk-accent)));color:var(--ndk-on-accent);box-shadow:var(--ndk-glow),0 1px 2px var(--ndk-shadow)}
 .ndk-btn.primary:hover{filter:brightness(1.08)}
 .ndk-btn.danger:hover{border-color:var(--ndk-danger);background:color-mix(in srgb,var(--ndk-danger) 18%,transparent);color:var(--ndk-danger)}
-.ndk[data-minimal="1"] .ndk-btn:not(.primary),.ndk-w[data-minimal="1"] .ndk-btn:not(.primary){background:transparent;border-color:transparent;border-bottom-color:var(--ndk-border-strong);border-radius:0}
+.ndk[data-minimal="1"] .ndk-btn:not(.primary,.ndk-tout-copy),.ndk-w[data-minimal="1"] .ndk-btn:not(.primary,.ndk-tout-copy){background:transparent;border-color:transparent;border-bottom-color:var(--ndk-border-strong);border-radius:0}
 /* generate */
 .ndk-gen{display:flex;align-items:stretch;gap:8px;height:100%;min-height:var(--ndk-ctl)}
 .ndk-gen .run{flex:1 1 auto;font-size:calc(var(--ndk-fs) + 2px);letter-spacing:.02em}
@@ -234,8 +234,10 @@ html.ndk-um-open .p-popover,html.ndk-um-open .p-menu,html.ndk-um-open .p-tieredm
 .ndk-tout-box{flex:1 1 auto;min-height:0;overflow:auto;padding:10px 12px;border-radius:var(--ndk-rl);background:var(--ndk-field-bg);border:1px solid var(--ndk-field-border);color:var(--ndk-value);white-space:pre-wrap;word-break:break-word;line-height:1.5;user-select:text;cursor:text}
 .ndk-tout-box.mono{font-family:ui-monospace,SFMono-Regular,Consolas,Menlo,monospace;font-size:calc(var(--ndk-fs) - 1px)}
 .ndk-tout-box.empty{color:var(--ndk-faint);font-style:italic}
-.ndk-tout .copy{position:absolute;right:8px;top:8px;opacity:0;transition:opacity .15s}
-.ndk-tout:hover .copy{opacity:1}
+.ndk-tout .ndk-tout-copy{position:absolute;right:8px;top:8px;background:rgba(10,12,18,.74);border-color:rgba(255,255,255,.14);color:#fff;opacity:0;pointer-events:none}
+.ndk-tout:hover .ndk-tout-copy,.ndk-tout .ndk-tout-copy:focus-visible{opacity:1;pointer-events:auto}
+.ndk-tout .ndk-tout-copy:hover,.ndk-tout .ndk-tout-copy:focus-visible{background:var(--ndk-accent);border-color:var(--ndk-accent);color:var(--ndk-on-accent)}
+@media (any-hover:none){.ndk-tout .ndk-tout-copy{opacity:1;pointer-events:auto}}
 /* the full screen */
 .ndk-w.hint-drop>.ndk-wi{outline:2px dashed var(--ndk-accent)}
 /* tooltip of a widget (props.tip) */

@@ -270,7 +270,7 @@ export const textout = {
     mount(ctx) {
         const wrap = el("div", "ndk-tout");
         const box = el("div", "ndk-tout-box empty");
-        const copy = el("button", "ndk-btn"); copy.type = "button"; copy.classList.add("copy"); copy.style.height = "28px"; copy.style.padding = "0 10px";
+        const copy = el("button", "ndk-btn ndk-tout-copy"); copy.type = "button"; copy.style.height = "28px"; copy.style.padding = "0 10px";
         copy.append(icon("copy", 14), el("span", "", ctx.tr("Copy")));
         wrap.append(box, copy);
         ctx.body.append(wrap);

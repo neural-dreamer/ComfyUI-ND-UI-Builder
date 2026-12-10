@@ -199,7 +199,7 @@ export function enterUiMode(host) {
         theme(); layout();
         const u = ui();
         S.view = new PageView(stage, {
-            ui: u, mode: "run", kind: "uimode", fit: u.view.fit, tr, open: host.open, popupHost: () => root,
+            ui: u, mode: "run", kind: "uimode", fit: u.view.fit, tr, lang: () => host.lang(), open: host.open, popupHost: () => root,
             onPage: (id) => { host.pageChanged(id, S); tabs(); },
             onTheme: id => host.chooseTheme(id),
             onChange: () => {},

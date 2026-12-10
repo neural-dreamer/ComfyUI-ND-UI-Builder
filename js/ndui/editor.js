@@ -86,7 +86,7 @@ export function openEditor({ node, ui, tr, lang, onSave, onClose }) {
     E.vars = () => ({});
     E.host = () => root;
 
-    E.view = new PageView(viewHost, { ui: E.ui, mode: "edit", kind: "editor", fit: "proportions", tr, popupHost: () => root, page: E.page, onPage: (id) => { E.page = id; E.sel.clear(); E.refreshAll(); }, onTab: (box, id) => E.change(`tab:${box.id}`, () => { box.props.active = id; }), onTabOp: (box, op, a, b) => E.tabOp(box, op, a, b), tabCount: (box, id) => E.tabCount(box, id) });
+    E.view = new PageView(viewHost, { ui: E.ui, mode: "edit", kind: "editor", fit: "proportions", tr, lang, popupHost: () => root, page: E.page, onPage: (id) => { E.page = id; E.sel.clear(); E.refreshAll(); }, onTab: (box, id) => E.change(`tab:${box.id}`, () => { box.props.active = id; }), onTabOp: (box, op, a, b) => E.tabOp(box, op, a, b), tabCount: (box, id) => E.tabCount(box, id) });
 
     /* ---------------------------------------------------------- state helpers */
     E.curPage = () => pageOf(E.ui, E.page);

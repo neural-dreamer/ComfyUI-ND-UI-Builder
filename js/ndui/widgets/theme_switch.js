@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer)
-import { el } from "./util.js";
+import { createDropdownField, openList } from "./choice.js";
 import { THEMES } from "../kit.js";
 
 export function themeChoices(ui, tr) {
@@ -17,34 +17,49 @@ export const themeSwitch = {
     size: { w: 260, h: 62, minW: 100, minH: 36 },
     props: [{ id: "themes", kind: "themes", label: "Available themes" }],
     mount(ctx) {
-        const select = el("select", "ndk-input ndk-theme-select");
-        select.setAttribute("aria-label", ctx.tr("Theme switcher"));
-        ctx.body.append(select);
-        let signature;
+        const { field, label } = createDropdownField();
+        field.setAttribute("aria-label", ctx.tr("Theme switcher"));
+        field.setAttribute("aria-expanded", "false");
+        ctx.body.append(field);
+        let menu, choices, selected, disabled;
+
         function update() {
             const available = ctx.prop("themes");
-            const choices = ctx.themes().filter(([id]) => Array.isArray(available) && available.includes(id));
-            const key = JSON.stringify(choices);
-            if (key !== signature) {
-                signature = key;
-                const prompt = el("option", "", ctx.tr(choices.length ? "Choose a theme" : "No themes selected"));
-                prompt.disabled = true;
-                prompt.hidden = true;
-                prompt.value = "";
-                select.replaceChildren(prompt);
-                for (const [id, label] of choices) {
-                    const option = el("option", "", label);
-                    option.value = id;
-                    select.append(option);
-                }
-            }
-            select.value = ctx.activeTheme();
-            if (select.selectedIndex < 0) select.value = "";
-            select.disabled = !ctx.canChooseTheme() || !choices.length;
+            choices = ctx.themes().filter(([id]) => Array.isArray(available) && available.includes(id));
+            selected = choices.find(([id]) => id === ctx.activeTheme());
+            disabled = !ctx.canChooseTheme() || !choices.length;
+            label.textContent = selected?.[1] ?? ctx.tr(choices.length ? "Choose a theme" : "No themes selected");
+            label.title = selected?.[1] ?? "";
+            label.style.color = selected ? "" : "var(--ndk-faint)";
+            field.tabIndex = disabled ? -1 : 0;
+            field.setAttribute("aria-disabled", String(disabled));
+            if (disabled) menu?.close();
         }
-        select.addEventListener("change", () => { if (select.value) ctx.chooseTheme(select.value); });
-        select.addEventListener("keydown", e => e.stopPropagation());
+
+        function open() {
+            if (disabled || menu) return;
+            menu = openList({ ...ctx, onPopupClose() {
+                menu = null;
+                field.classList.remove("open");
+                field.setAttribute("aria-expanded", "false");
+                if (!disabled && document.activeElement === document.body) field.focus({ preventScroll: true });
+            } }, field, {
+                options: choices,
+                current: selected,
+                optionText: ([, name]) => name,
+                splitPaths: false,
+                onPick: ([id]) => ctx.chooseTheme(id),
+            });
+            field.classList.add("open");
+            field.setAttribute("aria-expanded", "true");
+        }
+
+        field.addEventListener("click", open);
+        field.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " " || e.key === "ArrowDown") { e.preventDefault(); open(); }
+            e.stopPropagation();
+        });
         update();
-        return { update };
+        return { update, destroy: () => menu?.close() };
     },
 };

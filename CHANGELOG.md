@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.4.0
+
+- Added **Layout Prompt** under Inputs for the **ND Layout Prompt** node in Neural Dreamer Nodes 1.6.0. Draw, move, resize and reorder boxes and edit their captions, types, text and palettes. The graph and panel share the layout saved in the workflow.
+- Name boxes, edit their captions and text on the canvas, and delete the selected box with **Delete**. Expand the canvas to hide the surrounding controls. The optional background toggle appears when an image is available.
+- Lock boxes and drag their rows to reorder layers. The selector stays open after a drop. Manual text heights persist across ND UI sessions, and the two text box fields share a resize handle. The centered **Clear all** control resets the shared layout after a confirmation that expires on its own.
+- The editor follows the panel theme, uses the ND UI dropdown, and offers palette swatches with a color picker, a screen eyedropper and right-click removal.
+- Turn on **Show resolution** to edit unwired dimensions from the panel. The fields are hidden by default. On execution, the canvas follows linked dimensions and shows the connected background image and imported boxes.
+- In **Text Output**, hovering over the text area reveals the translucent **Copy** button. Hover over the button or focus it with the keyboard for a solid theme accent.
+- **Theme switcher** uses the same themed menu as **Dropdown**, including keyboard navigation and search in longer lists.
+
 ## 1.3.0
 
 - Save named themes in the workflow. Presets capture the palette, kit, shadows, borders, page and node backgrounds, and the top bar appearance.

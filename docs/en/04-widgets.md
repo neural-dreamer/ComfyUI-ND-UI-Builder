@@ -209,6 +209,19 @@ Shows the own interface of a node (a preview, a mask editor, a custom widget) in
 | Can be used | on |  |
 | Mark the empty place in the node | on |  |
 
+### Layout Prompt
+
+Draw, move, resize and reorder boxes and edit captions, exact text and palettes on the ND Layout Prompt canvas. Turn on Show resolution to edit the local canvas dimensions in the panel. Run the workflow to read linked dimensions, the background or incoming boxes. Requires Neural Dreamer Nodes 1.6.0 or newer.
+
+**Slots:** ND Layout Prompt node \*
+
+**Properties:**
+
+| | default | |
+|---|---|---|
+| Show resolution | off | Show width and height in the layout editor. |
+| Show background toggle | off | Show the background on/off switch when an image is connected. |
+
 ## Run
 
 ### Generate

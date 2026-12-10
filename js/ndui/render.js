@@ -31,6 +31,7 @@ export class PageView {
         this.fit = opts.fit || "proportions";
         this.kind = opts.kind || "node";               // where this view lives: "uimode" | "node" | "editor"
         this.tr = opts.tr || ((s, v) => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)) : s));
+        this.lang = opts.lang || (() => "en");
         this.popupHost = opts.popupHost || (() => document.body);
         this.onPage = opts.onPage || (() => {});
         this.onTheme = opts.onTheme;
@@ -328,6 +329,7 @@ export class PageView {
         return {
             w: f.w, body: f.body, editing: view.mode === "edit",
             tr: (s, v) => view.tr(s, v),
+            lang: view.lang,
             prop(id) { const v = f.w.props?.[id]; if (v !== undefined) return v; const d = f.def.props?.find((p) => p.id === id); return d ? d.def : undefined; },
             info: state,
             get(id) { return state(id).value; },

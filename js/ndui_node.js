@@ -67,7 +67,7 @@ function setupNode(node) {
         S.view = null;
         applyTheme();
         S.view = new PageView(stage, {
-            ui: ui(), mode: "run", kind: "node", fit: ui().view.fit === "adaptive" ? "adaptive" : "proportions", tr, open: S.host.open,
+            ui: ui(), mode: "run", kind: "node", fit: ui().view.fit === "adaptive" ? "adaptive" : "proportions", tr, lang: () => S.host.lang(), open: S.host.open,
             onPage: (id) => { S.host.pageChanged(id, S); renderStrip(); },
             onTheme: id => S.host.chooseTheme(id),
             onChange: () => {},

@@ -42,6 +42,21 @@ export const text = {
     },
 };
 
+export function createPromptField() {
+    const root = el("div", "ndk-field ndk-area");
+    root.style.cssText = "height:auto;flex-direction:column;align-items:stretch;overflow:hidden";
+    const input = el("textarea");
+    input.spellcheck = false;
+    input.dataset.ndScroll = "1";
+    const footer = el("div", "ndk-area-foot");
+    const count = el("span");
+    const clear = el("button");
+    clear.type = "button";
+    footer.append(count, clear);
+    root.append(input, footer);
+    return { root, input, footer, count, clear };
+}
+
 export const prompt = {
     type: "prompt", label: "Prompt", icon: "textarea", group: "Inputs",
     slots: [{ id: "value", label: "Value", accepts: STR, required: true }],
@@ -55,14 +70,8 @@ export const prompt = {
         { id: "weights", kind: "bool", label: "Ctrl+Up / Down changes the weight", def: true, hint: "Select a word or a phrase (or put the cursor in it) and press Ctrl+Up or Ctrl+Down: (word:1.05), as in the text fields of ComfyUI." },
     ],
     mount(ctx) {
-        const box = el("div", "ndk-field ndk-area");
-        box.style.cssText = "height:auto;flex-direction:column;align-items:stretch;overflow:hidden";
-        const ta = el("textarea"); ta.spellcheck = false; ta.setAttribute("data-nd-scroll", "1");
-        const foot = el("div", "ndk-area-foot");
-        const count = el("span");
-        const clr = el("button", "", ctx.tr("Clear")); clr.type = "button";
-        foot.append(count, clr);
-        box.append(ta, foot);
+        const { root: box, input: ta, count, clear: clr } = createPromptField();
+        clr.textContent = ctx.tr("Clear");
         ctx.body.append(box);
         let last = null;
         let mentions = null, binding = null, refApi = null;

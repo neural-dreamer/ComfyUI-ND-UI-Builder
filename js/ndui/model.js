@@ -16,7 +16,7 @@ export const PAGE_PRESETS = [
     { id: "9:16", label: "9:16", w: 720, h: 1280 },
 ];
 export const BAR_GAP_DEF = 18, BAR_GAP_MIN = 6, BAR_GAP_MAX = 48;
-export const SLOT_KINDS = ["widget", "images", "live", "progress", "text", "lorastack", "audio", "video", "videoload", "audioload", "loadimages", "showany", "variantsel", "anynode"];
+export const SLOT_KINDS = ["widget", "images", "live", "progress", "text", "lorastack", "audio", "video", "videoload", "audioload", "loadimages", "showany", "variantsel", "layoutprompt", "anynode"];
 export const GRID_STEPS = [4, 8, 16, 24];
 export const SCALE_RANGE = [50, 200];
 
