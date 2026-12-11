@@ -465,6 +465,8 @@ Neural Dreamer Nodes 的 LoRA 堆栈，带预览图库。需要 ND LoRA Stack �
 
 ND Variant Preview Selector 的各个变体：缩略图、多选开关、Upscale 按钮、实时画面和前后对比。需要 Neural Dreamer Nodes 1.3.1 或更高版本。点击图片或 Full size 按钮可放大查看，Save 按钮可下载图片。
 
+将已生成的图片或其缩略图拖到 **Images Input** 或 **Simple Load Image**，即可将原图用作工作流输入。
+
 **插槽:** ND Variant Preview Selector 节点 \*
 
 **属性:**

@@ -9,7 +9,7 @@ import os
 
 from .ndui_py import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
 
-__version__ = "1.4.1"
+__version__ = "1.4.2"
 
 WEB_DIRECTORY = "./js"
 

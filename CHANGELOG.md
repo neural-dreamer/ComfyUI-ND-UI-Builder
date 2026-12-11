@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.2
+
+- Fixed drag and drop in the **Variant Preview** widget. Drag a finished image from the main preview or a thumbnail into **Images Input** or **Simple Load Image**. Dropping copies the original image into the target input. The main preview shows a zoom cursor on hover and switches to a grabbing cursor when a drag starts.
+- Dropping an ND preview outside an image input cancels the drag. Hold **Alt** (**Option** on Mac) when releasing to open an embedded workflow or add the image to the graph.
+
 ## 1.4.1
 
 - **Layout Prompt** shows an **Output format** switch (**MOSS-Image** / **Ideogram 4.6**) above the editor when the bound ND Layout Prompt node has the `output_mode` setting. It writes the node's own setting, so the choice is saved with the workflow and stays in sync with the graph. The editor's boxes are the same in both modes (only the node's `prompt` text changes). The switch is hidden for older nodes, disabled while the setting is wired, and can be turned off with **Show output format**.

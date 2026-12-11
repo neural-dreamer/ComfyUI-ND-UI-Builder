@@ -6,6 +6,7 @@
 //  - downloadRef(): the "Save" button;
 //  - readDrop() / copyToInput(): what an image input needs to take a dropped file, a pulled picture or a pasted one.
 import { api } from "../../../../scripts/api.js";
+import { toast } from "../core/dom.js";
 
 export const ND_IMAGE_MIME = "application/x-nd-image";
 const MIMES = { jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", gif: "image/gif", bmp: "image/bmp", png: "image/png", mp4: "video/mp4", webm: "video/webm", mov: "video/quicktime", mp3: "audio/mpeg", wav: "audio/wav", flac: "audio/flac", ogg: "audio/ogg", m4a: "audio/mp4" };
@@ -79,6 +80,52 @@ export function readDrop(dt) {
 }
 export const hasDrop = (dt) => !!dt && (Array.from(dt.types || []).includes(ND_IMAGE_MIME) || Array.from(dt.types || []).includes("Files"));
 
+export function installImageDropGuard(app) {
+    // Widget and node DOM drop zones get the original event first. Intercept
+    // unclaimed ND images here, before ComfyUI's document-level file handler.
+    document.body.addEventListener("drop", async (event) => {
+        if (event.defaultPrevented || !event.dataTransfer?.types.includes(ND_IMAGE_MIME)) return;
+        event.preventDefault();
+        event.stopPropagation();
+
+        const ref = readDrop(event.dataTransfer)[0]?.ref;
+        const canvas = app.canvas;
+        const graph = canvas?.graph;
+        if (!ref || !graph) return;
+        if (app.dragOverNode) {
+            app.dragOverNode = null;
+            canvas.setDirty?.(false, true);
+        }
+        canvas.adjustMouseEvent?.(event);
+        const vueNode = event.target.closest?.(".lg-node[data-node-id]");
+        const node = vueNode ? graph.getNodeById?.(vueNode.dataset.nodeId)
+            : event.target === canvas.canvas ? graph.getNodeOnPos?.(event.canvasX, event.canvasY) : null;
+        const canDropOnNode = typeof node?.onDragDrop === "function";
+        if (!event.altKey && !canDropOnNode) return;
+
+        try {
+            const file = await fileFromRef(ref);
+            if (app.canvas?.graph !== graph) return;
+            if (canDropOnNode && node.graph === graph) {
+                const dataTransfer = new DataTransfer();
+                dataTransfer.items.add(file);
+                const drop = new DragEvent("drop", { dataTransfer, clientX: event.clientX, clientY: event.clientY });
+                if (await node.onDragDrop(drop)) return;
+            }
+            if (event.altKey && app.canvas?.graph === graph) {
+                if (canvas.graph_mouse && Number.isFinite(event.canvasX) && Number.isFinite(event.canvasY)) {
+                    canvas.graph_mouse[0] = event.canvasX;
+                    canvas.graph_mouse[1] = event.canvasY;
+                }
+                // handleFile uses the embedded workflow when present, or adds a Load Image node.
+                await app.handleFile(file, "file_drop");
+            }
+        } catch (error) {
+            toast("error", "ND UI", String(error?.message || error));
+        }
+    });
+}
+
 // a file goes to the input folder; the result is the name a LoadImage-like node takes ("sub/name.png")
 export async function uploadFile(file, { type = "input", overwrite = true } = {}) {
     const fd = new FormData();
@@ -88,14 +135,18 @@ export async function uploadFile(file, { type = "input", overwrite = true } = {}
     const j = await r.json();
     return { name: j.subfolder ? `${j.subfolder}/${j.name}` : j.name, ref: { filename: j.name, subfolder: j.subfolder || "", type: j.type || type } };
 }
+async function fileFromRef(ref) {
+    const r = await fetch(fileUrl(ref));
+    if (!r.ok) throw new Error(`read failed (${r.status})`);
+    const blob = await r.blob();
+    return new File([blob], ref.filename, { type: blob.type || mimeOf(ref.filename) });
+}
+
 // a file of the output / temp folder is copied to the input folder (so a Load Image can see it); input files stay where they are
 export async function copyToInput(ref) {
     const c = cleanRef(ref);
     if (c.type === "input") return { name: c.subfolder ? `${c.subfolder}/${c.filename}` : c.filename, ref: c };
-    const r = await fetch(fileUrl(c));
-    if (!r.ok) throw new Error(`read failed (${r.status})`);
-    const blob = await r.blob();
-    return uploadFile(new File([blob], c.filename, { type: blob.type || mimeOf(c.filename) }));
+    return uploadFile(await fileFromRef(c));
 }
 // everything a drop carries, as names in the input folder
 export async function takeDrop(items) {

@@ -5,6 +5,9 @@ export const VARIANTSEL_CSS = `
 .ndk-vs{position:relative;display:flex;flex-direction:column;gap:6px;width:100%;height:100%;min-height:0;outline:none}
 .ndk-vs .stage{position:relative;flex:1 1 auto;min-height:60px;border-radius:var(--ndk-rl);background:var(--ndk-field-bg);border:1px solid var(--ndk-field-border);overflow:hidden}
 .ndk-vs .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;user-select:none}
+.ndk-vs .stage img.main[draggable="true"]{pointer-events:auto}
+.ndk-vs .stage img.main.dragging{cursor:grabbing}
+.ndk-vs .th[draggable="true"]{cursor:grab;user-select:none}
 .ndk-vs .cmp{position:absolute;inset:0;display:none;cursor:ew-resize;touch-action:none}
 .ndk-vs .cmp-line{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ndk-accent);pointer-events:none}
 .ndk-vs .cmp-line .knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--ndk-accent);color:var(--ndk-on-accent);font-size:13px}

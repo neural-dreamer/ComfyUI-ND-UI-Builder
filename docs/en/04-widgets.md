@@ -465,6 +465,8 @@ Shows the text of the ND Show Any As Text node. Needs Neural Dreamer Nodes.
 
 The variants of ND Variant Preview Selector: thumbnails, a switch to take several at once, the Upscale button, live frames and a before / after compare. A click on the picture, or the Full size button, opens it large; the Save button downloads it. Needs Neural Dreamer Nodes 1.3.1 or newer.
 
+Drag a finished image or its thumbnail into **Images Input** or **Simple Load Image** to use the original image as a workflow input.
+
 **Slots:** ND Variant Preview Selector node \*
 
 **Properties:**

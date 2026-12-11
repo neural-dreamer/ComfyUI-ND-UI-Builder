@@ -13,6 +13,7 @@ import { workflowHost, nodeHost } from "./ndui/host.js";
 import { workflowStore, nodeStore } from "./ndui/store.js";
 import { enterUiMode } from "./ndui/uimode.js";
 import { LOGO_URI } from "./ndui/logo.js";
+import { installImageDropGuard } from "./ndui/media/io.js";
 import { touchWorkflow } from "./ndui/sources.js";
 
 const NODE = "NDUI";
@@ -141,6 +142,8 @@ function setupNode(node) {
 
 app.registerExtension({
     name: "NeuralDreamer.UI.Node",
+
+    setup() { installImageDropGuard(app); },
 
     async beforeRegisterNodeDef(nodeType, nodeData) {
         if (nodeData.name !== NODE) return;

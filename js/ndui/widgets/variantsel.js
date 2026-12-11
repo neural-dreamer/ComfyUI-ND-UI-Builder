@@ -6,11 +6,12 @@
 // the live frames reach the node (from ComfyUI or from an ND Live Preview Bridge) and the widget shows what the node got.
 import { el, icon } from "./util.js";
 import { openLightbox } from "./media.js";
-import { downloadUrl } from "../media/io.js";
+import { downloadUrl, makeDraggable } from "../media/io.js";
 
 export const VARIANT_CLASS = "NDVariantPreviewSelector";
 export const isVariantNode = (n) => !!n && (n.comfyClass || n.type) === VARIANT_CLASS;
 const apiOf = (n) => (n?.ndApi?.kind === "variant-preview" && n.ndApi.version >= 1 ? n.ndApi : null);
+const dragRef = (image) => image && { filename: image.filename, subfolder: image.subfolder, type: image.type || "temp" };
 // what makes the widget redraw: the choice, the images and the settings (a live frame itself is drawn from the subscription)
 export const variantStamp = (n) => { const a = apiOf(n); if (!a) return "no-api"; const s = a.getState(); return JSON.stringify([s.images.map((i) => i.url), s.sel, s.final?.url, s.viewFinal, s.compare, s.multi, s.label, s.upscaleOn, s.canUpscale, s.busy, s.live.on, s.live.shown, s.live.active]); };
 
@@ -35,7 +36,12 @@ export const variantsel = {
         function build() {
             root.textContent = ""; Object.keys(view).forEach((k) => delete view[k]);
             const stage = el("div", "stage");
-            const img = el("img", "main"); img.alt = ""; img.draggable = false;
+            const img = el("img", "main"); img.alt = "";
+            makeDraggable(img, () => dragRef(view.dragImage));
+            img.addEventListener("dragstart", (event) => {
+                if (!event.defaultPrevented) img.classList.add("dragging");
+            });
+            img.addEventListener("dragend", () => img.classList.remove("dragging"));
             const cmpUp = el("img", "cmp-up"), cmpSrc = el("img", "cmp-src"); cmpUp.alt = cmpSrc.alt = ""; cmpUp.draggable = cmpSrc.draggable = false;
             const cmpLine = el("div", "cmp-line"); cmpLine.append(el("span", "knob", "⇄"));
             const cmp = el("div", "cmp"); cmp.append(cmpUp, cmpSrc, cmpLine);
@@ -98,6 +104,15 @@ export const variantsel = {
 
         const setSrc = (i, url) => { if (url) { if (i.dataset.src !== url) { i.src = url; i.dataset.src = url; } } else if (i.dataset.src) { i.removeAttribute("src"); i.dataset.src = ""; } };
 
+        function addThumb(image, label, select, final = false) {
+            const thumb = el("div", final ? "th final" : "th");
+            const img = el("img"); img.src = image.url; img.draggable = false;
+            thumb.append(img, el("span", "", label));
+            thumb.onclick = select;
+            if (image.filename) makeDraggable(thumb, () => dragRef(image));
+            view.thumbs.append(thumb);
+        }
+
         // draws the state of the node: cheap, it also runs for every live frame
         function paint() {
             const a = apiOf(node); if (!a || !view.img) return;
@@ -110,6 +125,8 @@ export const variantsel = {
 
             setSrc(view.img, cur && !cmpOn ? cur.url : "");
             view.img.style.display = cur && !cmpOn ? "" : "none";
+            view.dragImage = cmpOn || liveShow ? null : cur;
+            view.img.draggable = !!view.dragImage?.filename;
             view.cmp.style.display = cmpOn ? "block" : "none";
             if (cmpOn) { setSrc(view.cmpUp, s.final.url); setSrc(view.cmpSrc, s.source.url); view.cmpSrc.style.clipPath = `inset(0 ${100 - view.pos}% 0 0)`; view.cmpLine.style.left = view.pos + "%"; }
             view.cmpBtn.style.display = s.viewFinal && s.source && !liveShow ? "" : "none";
@@ -133,8 +150,8 @@ export const variantsel = {
             const key = JSON.stringify([s.images.map((i) => i.url), s.final?.url, showThumbs]);
             if (key !== view.thumbKey) {
                 view.thumbKey = key; view.thumbs.textContent = "";
-                s.images.forEach((im, i) => { const th = el("div", "th"); const x = el("img"); x.src = im.url; x.draggable = false; th.append(x, el("span", "", String(i + 1))); th.onclick = () => act("select", i); view.thumbs.append(th); });
-                if (s.final) { const th = el("div", "th final"); const x = el("img"); x.src = s.final.url; x.draggable = false; th.append(x, el("span", "", "UP")); th.onclick = () => act("selectFinal"); view.thumbs.append(th); }
+                s.images.forEach((im, i) => addThumb(im, String(i + 1), () => act("select", i)));
+                if (s.final) addThumb(s.final, "UP", () => act("selectFinal"), true);
             }
             const ths = view.thumbs.children;
             for (let k = 0; k < ths.length; k++) { const isFinal = ths[k].classList.contains("final"); ths[k].classList.toggle("sel", s.viewFinal ? isFinal : !isFinal && k === s.sel); }
