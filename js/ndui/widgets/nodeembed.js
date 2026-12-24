@@ -3,6 +3,7 @@
 // ND UI widget — Node Embed: shows the own interface of any node (a DOM panel of a custom node) inside the page.
 // The panel is carried from the node into the frame while the frame is on the screen and given back afterwards (see embed/).
 // In the layout of the editor a card stands in for the panel; the live panel shows in the preview, the ND UI mode and the NDUI node.
+import { structured } from "./structured.js";
 import { el, icon } from "./util.js";
 import { claim, release, reconcile, boost, isOwner, PRIO } from "../embed/registry.js";
 import { DomPart, domWidgets, findDom, autoPart, stampOf } from "../embed/dompart.js";
@@ -56,7 +57,7 @@ export const nodeembed = {
         if (!node) { b.append(mk("div", "nde-note", tr("Bind a node first. Its own interface will appear here."))); return; }
         const names = partList(node);
         const cur = w.props.part || "";
-        b.append(row(tr("Part"), selectInput([["", tr("Automatic")], ...names.map((n) => [n, n]), ["@mirror", tr("Whole node (live mirror)")]], cur, (v) => E.change(null, () => { w.props.part = v; }, { inspector: false })), tr("Which panel of the node to show")));
+        b.append(row(tr("Part"), selectInput([["", tr("Automatic")], ...names.map((n) => [n, n]), ...(node.type==="SaveImageAdvanced" || node.widgets?.some(w=>["editor_state","color_palette"].includes(w.name)) ? [["@structured", tr("Bounding Boxes / Style / Palette / Format")]] : []), ["@mirror", tr("Whole node (live mirror)")]], cur, (v) => E.change(null, () => { w.props.part = v; }, { inspector: false })), tr("Which panel of the node to show")));
         const shown = partOf(node, cur);
         const ask = shown && shown !== "@mirror" ? askedSize(node, shown) : null;
         b.append(mk("div", "nde-note", shown === "@mirror" ? tr("A live mirror of the node: its controls work as in the graph.") : ask ? tr("Asks for {w}×{h}", { w: ask.w, h: ask.h }) : names.length ? tr("This part has no panel.") : tr("This node draws its controls on the canvas, it has no panel to show.")));
@@ -67,6 +68,7 @@ export const nodeembed = {
         b.append(btn(tr("Make ND widgets for its parameters"), "plus", () => E.embedParams(w), "", tr("Create an ND widget for every parameter of the node")));
     },
     mount(ctx) {
+        if (ctx.w.props.part === "@structured") return structured(ctx);
         const area = el("div", "ndk-emb"), box = el("div", "ndk-emb-box");
         area.append(box);
         const card = el("div", "ndk-emb-card"), other = el("div", "ndk-emb-other");

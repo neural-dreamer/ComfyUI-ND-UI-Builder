@@ -7,7 +7,8 @@
 //   "lang"     the language or its dictionary changed.
 import { normalizeNdUi, clone, applyThemePreset } from "./model.js";
 import { resolveLang, loadLang, T, LANG_EVENT } from "./core/i18n.js";
-import { workflowStore, nodeStore } from "./store.js";
+import { toast } from "./core/dom.js";
+import { rootGraph, workflowStore, nodeStore } from "./store.js";
 import { openEditor } from "./editor.js";
 import { applyModes, releaseModes, writeIndex, wantedByIndex, activeModeId, modePages } from "./modes.js";
 import { touchWorkflow } from "./sources.js";
@@ -39,6 +40,10 @@ export class PanelHost {
 
     // reads the store; the model object stays the one that is saved (the store keeps a reference to it)
     load(announce = true) {
+        if (this.store === workflowStore && this.graph !== rootGraph()) {
+            this.graph = rootGraph();
+            this.open.map.clear();
+        }
         const raw = this.store.read();
         this.has = !!raw;
         this.ui = normalizeNdUi(raw);
@@ -91,6 +96,7 @@ export class PanelHost {
 
     // the mode follows the parameter that is bound to it (the person turned it in the node)
     tick() {
+        if (this.store === workflowStore && this.graph !== rootGraph()) return;
         if (!this.alive || !modePages(this.ui).length) return;
         const w = wantedByIndex(this.ui);
         if (w) { this.cur = ""; this.pageChanged(w, null); }
@@ -98,9 +104,16 @@ export class PanelHost {
 
     openEditor() {
         if (this.editor) return;
+        const owner = this.graph;
         this.editor = openEditor({
             node: null, ui: clone(this.ui), tr: this.tr, lang: () => this.lang(),
-            onSave: (next) => this.save(next),
+            onSave: (next) => {
+                if (this.store === workflowStore && owner !== rootGraph()) {
+                    toast("warn", "ND UI", this.tr("Return to the original workflow before saving."));
+                    return false;
+                }
+                this.save(next);
+            },
             onClose: () => { this.editor = null; this.emit("editor"); },
         });
         this.emit("editor");
@@ -121,6 +134,7 @@ let wfHost = null;
 // the panel of the workflow (graph.extra.nd_ui); one for the whole page, re-read whenever a workflow is loaded
 export function workflowHost() {
     if (!wfHost) wfHost = new PanelHost(workflowStore);
+    else if (wfHost.graph !== rootGraph()) wfHost.reload();
     return wfHost;
 }
 export const nodeHost = (node) => new PanelHost(nodeStore(node));

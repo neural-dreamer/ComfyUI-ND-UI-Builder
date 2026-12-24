@@ -2,14 +2,14 @@
 # Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer)
 """
 ComfyUI ND UI Builder — a control-panel builder for ComfyUI.
-https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-UI-Builder
+https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder
 """
 
 import os
 
 from .ndui_py import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
 
-__version__ = "1.4.2"
+__version__ = "1.5.0"
 
 WEB_DIRECTORY = "./js"
 

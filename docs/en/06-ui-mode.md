@@ -6,6 +6,10 @@ The ND UI mode shows your panel instead of the graph. Enter it with the **ND UI*
 
 ## The top panel
 
+**Top bar scale** controls the logo, switch, page tabs, toolbar and Project button together. **UI Scale** controls the page. Individual toolbar items keep their own scale relative to the bar.
+
+The page automatically clears the bar, even if the background strip is off. The existing top margin counts towards the gap. Enable **Preserve top page margin** to keep the entire original margin below the bar. Saved widget positions stay unchanged.
+
 At the top there is a row with the **logo and switch**, the **Project button** (save and open the panel as a file), the **page tabs** and an optional **toolbar**. Its shape, colours, opacity and blur are set in the *Top bar* section of the editor. The strip under the panel can be switched off, shown while the page scrolls, or always shown, and has its own colour.
 
 ## The toolbar of the mode

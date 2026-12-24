@@ -9,7 +9,7 @@ import { drawTabs } from "./tabs.js";
 import { LOGO_URI } from "./logo.js";
 import { setLivePanel } from "./live_mark.js";
 import { runQueue, subscribe as subscribeEvents } from "./events.js";
-import { placeTabs, placeSave, placeUnload, sidesOf, dims, LOGO_W, logoWidth, gapOf, toolbarOn, measured, stripHeight, placeTitles } from "./topbar.js";
+import { scaleControls, placeTabs, placeSave, placeUnload, barInsets, dims, LOGO_W, logoWidth, gapOf, toolbarOn, measured, placeTitles } from "./topbar.js";
 import { fillToolbar } from "./toolbar.js";
 import { mountProgressBar } from "./progressbar.js";
 import * as comfybar from "./comfybar.js";
@@ -65,6 +65,11 @@ export function enterUiMode(host) {
     const stage = el("div", "ndk-um-stage");
     const bar = el("div", "ndk-strip ndk-um-tabs");
     const tabsBox = el("div", "tabs");
+    tabsBox.addEventListener("wheel", e => {
+        if (tabsBox.scrollWidth <= tabsBox.clientWidth || !e.deltaY) return;
+        e.preventDefault();
+        tabsBox.scrollLeft += e.deltaY;
+    }, { passive: false });
     bar.append(tabsBox);
     const logo = el("div", "ndk-um-logo");
     const lb = el("button", "ndk-um-logobtn"); lb.type = "button";
@@ -82,6 +87,11 @@ export function enterUiMode(host) {
     save.append(sb, sm);
     // the toolbar: ComfyUI buttons and blocks, the memory buttons, separators (the editor sets them)
     const mem = el("div", "ndk-um-logo ndk-um-mem ndk-um-tools");
+    mem.addEventListener("wheel", e => {
+        if (e.ctrlKey || e.defaultPrevented || !e.deltaY || mem.scrollWidth <= mem.clientWidth) return;
+        e.preventDefault();
+        mem.scrollLeft += e.deltaY;
+    }, { passive: false });
     // solid strips under the logo and the tabs: they show when the page is scrolled, so that nothing shows through them
     const stripT = el("div", "ndk-um-strip top"), stripB = el("div", "ndk-um-strip bottom");
     const titles = el("div", "ndk-um-titles");
@@ -101,8 +111,8 @@ export function enterUiMode(host) {
     const pbar = mountProgressBar(root, ui, tr);
     S.pbar = pbar;
 
-    let swShown = false, toolSig = "", updateTools = null, titleDepth = 0;
-    const positionTitles = () => { titleDepth = placeTitles(titles, ui(), [logo, save, mem, bar]); };
+    let swShown = false, toolSig = "", updateTools = null;
+    const positionTitles = () => { placeTitles(titles, ui(), [logo, save, mem, bar]); };
     const offToolEvents = subscribeEvents(() => updateTools?.update());
     // the widths of the ComfyUI and Run items change (they load late, their text changes): the tabs keep clear of the toolbar
     const measure = () => {
@@ -142,6 +152,7 @@ export function enterUiMode(host) {
         pbar.update();
         // tabs: top or bottom, left / centre / right; they keep clear of the pills when these sit on the same side
         placeTabs(bar, u);
+        scaleControls(u, logo, save, bar, mem);
         positionTitles();
     };
     // strips: while the page scrolls, a solid strip lies under the logo and the tabs (top and / or bottom); the page keeps clear of it
@@ -149,26 +160,21 @@ export function enterUiMode(host) {
     const strips = () => {
         const sc = S.view?.root, u = ui();
         if (!sc) return;
-        const { top: wantTop, bottom: wantBottom } = sidesOf(u);
-        const side = u.view.toolbar.corner[0];
-        const topHeight = Math.max(stripHeight(u, "t"), side === "t" ? titleDepth + 6 : 0);
-        const bottomHeight = Math.max(stripHeight(u, "b"), side === "b" ? titleDepth + 6 : 0);
+        const { top: topHeight, bottom: bottomHeight } = barInsets(root, u, [logo, save, mem, bar], titles);
         stripT.style.height = `${topHeight}px`;
         stripB.style.height = `${bottomHeight}px`;
         const mode = u.view.strip;                  // the solid strip under the logo and the tabs: off | scroll | always
-        const keep = mode !== "off";
-        const pt = u.view.reserve === true && wantTop ? topHeight : 0, pb = u.view.reserve === true && wantBottom ? bottomHeight : 0;   // the page keeps clear of them only when asked
-        if (S.view.padTop !== pt || S.view.padBottom !== pb) { S.view.padTop = pt; S.view.padBottom = pb; S.view.resize(); }
+        S.view.setInsets(topHeight, bottomHeight);
         const on = S.view.scrolls || mode === "always";
-        stripT.classList.toggle("on", keep && on && wantTop);
-        stripB.classList.toggle("on", keep && on && wantBottom);
-        sc.style.setProperty("--ndk-sb-top", keep && on && wantTop ? `${topHeight}px` : "6px");
-        sc.style.setProperty("--ndk-sb-bot", keep && on && wantBottom ? `${bottomHeight}px` : "6px");
+        stripT.classList.toggle("on", mode !== "off" && on && topHeight > 0);
+        stripB.classList.toggle("on", mode !== "off" && on && bottomHeight > 0);
     };
     for (const sp of [stripT, stripB]) sp.addEventListener("wheel", (e) => { e.preventDefault(); if (S.view) S.view.root.scrollTop += e.deltaY; }, { passive: false });
     const tabs = () => {
         const shown = drawTabs(tabsBox, ui(), S.view?.page, tr, (id) => S.view?.setPage(id));
         bar.style.display = shown ? "" : "none";
+        const selected = tabsBox.querySelector(".on");
+        if (selected) tabsBox.scrollLeft = selected.offsetLeft - (tabsBox.clientWidth - selected.offsetWidth) / 2;
         positionTitles();
     };
     const theme = () => {
@@ -195,12 +201,13 @@ export function enterUiMode(host) {
         stage.append(e);
     };
     const build = () => {
+        toolSig = ""; measured.clear(); S.lastPlayer = null;
         S.view?.destroy();
         theme(); layout();
         const u = ui();
         S.view = new PageView(stage, {
             ui: u, mode: "run", kind: "uimode", fit: u.view.fit, tr, lang: () => host.lang(), open: host.open, popupHost: () => root,
-            onPage: (id) => { host.pageChanged(id, S); tabs(); },
+            onPage: (id) => { host.pageChanged(id, S); layout(); tabs(); strips(); },
             onTheme: id => host.chooseTheme(id),
             onChange: () => {},
         });
@@ -209,6 +216,8 @@ export function enterUiMode(host) {
         tabs(); empty(); strips();
     };
     build();
+    const resizeBar = () => { layout(); strips(); };
+    window.addEventListener("resize", resizeBar);
     const titleLayout = new ResizeObserver(() => { positionTitles(); strips(); });
     for (const node of [root, bar, logo, save, mem]) titleLayout.observe(node);
 
@@ -228,6 +237,7 @@ export function enterUiMode(host) {
         offToolEvents();
         updateTools?.destroy();
         clearInterval(stripTimer);
+        window.removeEventListener("resize", resizeBar);
         dims.logo = LOGO_W;
         window.removeEventListener("keydown", key, true);
         S.guardOff?.();

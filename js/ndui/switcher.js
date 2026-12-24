@@ -28,7 +28,7 @@ export const canSwitch = () => openList().length > 1;
 const stateOf = (wf) => {
     try {
         if (wf === activeOne()) return app.graph.serialize();
-        return wf.changeTracker?.activeState || wf.activeState || wf.originalContent && JSON.parse(wf.originalContent) || null;
+        return wf.graph?.serialize?.() || wf.changeTracker?.activeState || wf.activeState || wf.originalContent && JSON.parse(wf.originalContent) || null;
     } catch { return null; }
 };
 export const nameOf = (wf) => String(wf?.filename || wf?.path || "Unsaved").replace(/\.json$/i, "");
@@ -105,10 +105,10 @@ export async function switchTo(wf) {
     const g = stateOf(wf);
     try {
         if (g) await app.loadGraphData(g, true, true, wf);
-        else app.extensionManager?.command?.execute?.("Workspace.NextOpenedWorkflow");
+        else return false;
     } catch (e) { console.warn("[ND UI] switch failed", e); return false; }
     // the mode keeps the panel of the new workflow; a workflow without a panel shows its graph
-    setTimeout(() => { try { if (isUiMode() && !workflowHost().has) exitUiMode(); } catch {} }, 60);
+    if (activeOne() === wf && isUiMode() && !workflowHost().has) exitUiMode();
     return true;
 }
 

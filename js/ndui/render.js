@@ -96,6 +96,7 @@ export class PageView {
     pageModel() { return pageOf(this.ui, this.page); }
 
     setMode(mode) {
+        if (mode !== this.mode) this.root.scrollTop = 0;
         this.mode = mode;
         this.root.classList.toggle("ndk-edit", mode === "edit");
         this.refresh();
@@ -178,6 +179,7 @@ export class PageView {
     rectOf(w) { return this.rects.get(w.id) || { x: w.x, y: w.y, w: w.w, h: w.h, vis: true }; }
     setPage(id) {
         if (!this.ui.pages.some((p) => p.id === id)) return;
+        if (id !== this.page) this.root.scrollTop = 0;
         this.page = id;
         this.ui.view.page = id;
         this.refresh();
@@ -244,6 +246,24 @@ export class PageView {
         }
     }
 
+    setInsets(top, bottom) {
+        if (this.padTop === top && this.padBottom === bottom) return;
+        this.padTop = top;
+        this.padBottom = bottom;
+        this.resize();
+    }
+
+    // Reuse the empty area the author already left above visible controls.
+    firstWidgetY() {
+        let y = Infinity;
+        for (const { w } of this.frames.values()) {
+            const r = this.rectOf(w);
+            if (!r.vis || w.hidden || this.tabHidden(w) || r.y + r.h <= 0) continue;
+            y = Math.min(y, Math.max(r.y, r.clip?.y ?? 0));
+        }
+        return Number.isFinite(y) ? y : 0;
+    }
+
     // the scale of the page in its host
     resize() {
         const cw = this.host.clientWidth, ch = this.host.clientHeight;
@@ -273,14 +293,24 @@ export class PageView {
             st.width = `${pw}px`; st.height = `${effH}px`; st.left = `${g.ox}px`; st.top = `${g.oy}px`; st.transform = `scale(${s})`;
             scrollH = effH * s;
         }
-        const scrolls = scrollH > ch + 1;
+        // Keep the original fit and widget sizes. Only the scroll viewport
+        // is shorter, so scrolling cannot put controls behind a fixed bar.
+        const top = this.padTop, bottom = this.padBottom;
+        const available = Math.max(1, ch - top - bottom);
+        let pageY = g.oy;
+        if (top || bottom || this.root.style.top || this.root.style.height) {
+            this.root.style.top = top ? top + "px" : "";
+            this.root.style.height = top || bottom ? available + "px" : "";
+            const blank = this.ui.view.reserve ? 0 : this.firstWidgetY() * g.py * g.s;
+            pageY = Math.max(g.oy - top, -blank);
+            st.top = pageY + "px";
+        }
+        const scrolls = pageY + scrollH > available + 1;
         this.scrolls = scrolls;
         // the editor shows what lies outside the page too
         if (this.mode === "edit") this.root.style.overflow = "visible";
         else { this.root.style.overflow = ""; this.root.style.overflowY = scrolls ? "auto" : "hidden"; }
-        const pt = scrolls ? this.padTop : 0;
-        if (pt) st.top = `${(this.fit === "fill" ? 0 : g.oy) + pt}px`;
-        this.tail.style.top = `${(this.fit === "fill" ? 0 : g.oy) + pt + scrollH}px`; this.tail.style.height = scrolls ? `${this.padBottom}px` : "0";
+        this.tail.style.top = (pageY + scrollH) + "px";
         this.pageEl.classList.toggle("anim", this.mode === "run" && !matchMedia("(prefers-reduced-motion: reduce)").matches);
         for (const f of this.frames.values()) { this.placeFrame(f); this.resizeFrame(f); }
         // the scrollbar came or went: the width that is left changed, once more

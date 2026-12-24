@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.5.0
+
+### Added
+
+- Run to node can select a target inside a subgraph by name or execution path. Missing or ambiguous targets stop the run. Upstream dependencies can still load models.
+- Node Embed now includes a structured editor for CreateBoundingBoxes, BuildJsonPromptIdeogram and SaveImageAdvanced. A directly connected LoadImage updates the background. Format-specific settings retain compatible values during the editing session.
+
+### Changed
+
+- Top bar scale now applies to the entire ND UI bar, including page tabs and the Project button. UI Scale controls page content. Pages automatically clear the bar without rewriting saved widget positions.
+
+### Fixed
+
+- Enabled ND UI Live Preview nodes now request frames even when offscreen at queue time. Moving back to them no longer requires reconnecting the live pin.
+- Switching workflow tabs refreshes the active panel. The editor prevents saving a panel into another workflow.
+- Audio and video inputs follow the available height. Waveforms redraw after resizing and share pending decode work.
+- Fixed gradient edges on Neon buttons.
+
 ## 1.4.2
 
 - Fixed drag and drop in the **Variant Preview** widget. Drag a finished image from the main preview or a thumbnail into **Images Input** or **Simple Load Image**. Dropping copies the original image into the target input. The main preview shows a zoom cursor on hover and switches to a grabbing cursor when a drag starts.

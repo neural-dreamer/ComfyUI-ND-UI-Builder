@@ -4,6 +4,7 @@
 // One bus for the whole page: it listens as soon as the module is loaded, so a panel that is opened later still has the last results.
 // A source node is found by its execution id ("12", or "5:12" inside a subgraph); `forNode(node)` hides that detail.
 
+import { nestedTargets, partialPrompt } from "./nested.js";
 import { api } from "../../../scripts/api.js";
 import { app } from "../../../scripts/app.js";
 
@@ -363,6 +364,7 @@ export async function runQueue(batch = 1) {
 
 export const RUN_TARGET_CLASS = "NDUIRunTarget";
 export const RUN_TARGET_ID = "ndui_run_target";
+const nestedRequests = new WeakSet();
 const targets = []; // one entry for every prompt that api.queuePrompt will send for the current click
 let targetTimer = 0;
 let apiPatched = false;
@@ -380,7 +382,7 @@ function patchQueueApi() {
     const orig = api.queuePrompt.bind(api);
     api.queuePrompt = async function (number, data, options) {
         const t = targets[0];
-        if (t && data?.output && data.output[t.id]) {
+        if (t && !nestedRequests.has(data) && data?.output && data.output[t.id]) {
             targets.shift();
             data = { ...data, output: { ...data.output, [RUN_TARGET_ID]: { class_type: RUN_TARGET_CLASS, inputs: { source: [String(t.id), t.slot] } } } };
             options = { ...(options || {}), partialExecutionTargets: [RUN_TARGET_ID] };
@@ -406,10 +408,16 @@ export const isOutputNode = (node) => {
 };
 export const hasOutputs = (node) => Array.isArray(node?.outputs) && node.outputs.length > 0;
 
-/** Can this node be a target? (a node of the main graph, active, with an output or an output node itself) */
+/** Can this node be a target? (a node of the current workflow, active, with an output or an output node itself) */
 export function runTargetState(node) {
     if (!node) return "none";
-    if (node.graph && node.graph !== app.graph) return "subgraph";
+    const root = app.rootGraph || app.graph;
+    if (!node.graph) return "subgraph";
+    if (node.graph !== root) {
+        const target = nestedTargets(root).get(node);
+        if (!target || target.ambiguous) return "subgraph";
+        if (target.disabled) return "off";
+    }
     if (node.mode === 2 || node.mode === 4) return "off";
     if (isOutputNode(node) || hasOutputs(node)) return "ok";
     return "noout";
@@ -417,11 +425,23 @@ export function runTargetState(node) {
 
 export async function runToNode(node, batch = 1) {
     const st = runTargetState(node);
-    if (st !== "ok") { state.lastError = st === "subgraph" ? "A node inside a subgraph cannot be a target" : st === "off" ? "The target node is muted or bypassed" : st === "noout" ? "The target node has no output" : "Choose a target node"; bump(); return false; }
+    if (st !== "ok") { state.lastError = st === "subgraph" ? "The target is missing or belongs to multiple subgraph instances" : st === "off" ? "The target node is muted or bypassed" : st === "noout" ? "The target node has no output" : "Choose a target node"; bump(); return false; }
     const n = Math.max(1, Math.round(batch));
     state.lastError = "";
     try {
-        if (isOutputNode(node)) {
+        const root = app.rootGraph || app.graph;
+        if (node.graph && node.graph !== root) {
+            const { id } = nestedTargets(root).get(node);
+            for (let i = 0; i < n; i++) {
+                const snapshot = await app.graphToPrompt();
+                const current = nestedTargets(app.rootGraph || app.graph).get(node);
+                if (current?.id !== id || current.ambiguous || current.disabled)
+                    throw new Error("The selected subgraph changed");
+                const { data, target } = partialPrompt(snapshot, id, node.comfyClass || node.type, isOutputNode(node));
+                nestedRequests.add(data);
+                await api.queuePrompt(0, data, { partialExecutionTargets: [target] });
+            }
+        } else if (isOutputNode(node)) {
             await app.queuePrompt(0, n, { queueNodeIds: [node.id] });
         } else {
             patchQueueApi();

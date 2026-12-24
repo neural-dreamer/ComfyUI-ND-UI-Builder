@@ -6,7 +6,7 @@
 import { el } from "./core/dom.js";
 import { drawTabs } from "./tabs.js";
 import { LOGO_URI } from "./logo.js";
-import { stripHeight, placeTitles, placeTabs, placeSave, placeUnload, sidesOf, toolbarOn } from "./topbar.js";
+import { barInsets, scaleControls, dims, logoWidth, stripHeight, placeTitles, placeTabs, placeSave, placeUnload, sidesOf, toolbarOn } from "./topbar.js";
 import { fillToolbar } from "./toolbar.js";
 import { wireGhost } from "./editor_toolbar.js";
 import { icon } from "./kit.js";
@@ -29,6 +29,7 @@ export function reserveOf(ui) {
 export function drawGhost(layer, ui, page, zoom, tr, E = null) {
     layer.textContent = "";
     const r = reserveOf(ui);
+    dims.logo = logoWidth(ui, false);
     const f = zoom / modeScale(ui);   // editor screen px per px of the window of the mode
     const lay = layer;
     layer = el("div"); layer.style.cssText = `position:absolute;left:0;top:0;width:${ui.page.w * zoom / f}px;height:${ui.page.h * zoom / f}px;transform-origin:0 0;transform:scale(${f})`;
@@ -72,10 +73,11 @@ export function drawGhost(layer, ui, page, zoom, tr, E = null) {
         layer.append(bar);
     }
     layer.append(titles);
+    scaleControls(ui, logo, sv, bar, mm);
     if (E) wireGhost(titles, E, true);
-    const depth = placeTitles(titles, ui, [logo, sv, toolbarOn(ui) ? mm : null, bar]);
-    const side = ui.view.toolbar.corner[0];
-    if (bandTop) bandTop.style.height = `${Math.max(stripHeight(ui, "t"), side === "t" ? depth + 6 : 0)}px`;
-    if (bandBottom) bandBottom.style.height = `${Math.max(stripHeight(ui, "b"), side === "b" ? depth + 6 : 0)}px`;
-    return r;
+    placeTitles(titles, ui, [logo, sv, toolbarOn(ui) ? mm : null, bar]);
+    const edges = barInsets(layer, ui, [logo, sv, mm, bar], titles);
+    if (bandTop) bandTop.style.height = edges.top + "px";
+    if (bandBottom) bandBottom.style.height = edges.bottom + "px";
+    return { top: edges.top * f, bottom: edges.bottom * f };
 }

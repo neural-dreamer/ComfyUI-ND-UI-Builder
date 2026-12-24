@@ -88,7 +88,7 @@ export const runto = {
             run.textContent = "";
             run.append(icon("play", 16), el("span", "", ctx.prop("name") !== false && title ? `${label} · ${title}` : label));
             run.disabled = st !== "ok";
-            run.title = st === "ok" ? ctx.tr("Run the workflow only up to the node «{name}»", { name: title }) : st === "none" ? ctx.tr("Choose a target node in the inspector") : st === "subgraph" ? ctx.tr("A node inside a subgraph cannot be a target") : st === "off" ? ctx.tr("The target node is muted or bypassed") : ctx.tr("The target node has no output");
+            run.title = st === "ok" ? ctx.tr("Run the workflow only up to the node «{name}»", { name: title }) : st === "none" ? ctx.tr("Choose a target node in the inspector") : st === "subgraph" ? ctx.tr("The target is missing or belongs to multiple subgraph instances") : st === "off" ? ctx.tr("The target node is muted or bypassed") : ctx.tr("The target node has no output");
             batch.style.display = ctx.prop("batch") ? "" : "none";
         };
         show();

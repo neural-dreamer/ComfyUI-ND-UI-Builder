@@ -193,6 +193,10 @@ Loads a sound with a player and a trim bar. Needs the ND Load Audio node.
 
 Shows the own interface of a node (a preview, a mask editor, a custom widget) inside the panel.
 
+Choose Bounding Boxes / Style / Palette / Format in Part for CreateBoundingBoxes or BuildJsonPromptIdeogram. Drag boxes or edit coordinates, dimensions, descriptions, style and colours as supported by the node. A directly connected LoadImage provides the background.
+
+For SaveImageAdvanced, choose Bounding Boxes / Style / Palette / Format. Select a format and edit the options provided by the node. When switching back, the panel restores compatible values during this session. A linked input is read-only.
+
 **Slots:** Node \*
 
 **Properties:**
@@ -240,6 +244,8 @@ The Run button of the page: queues the workflow, shows the batch count and the S
 ### Run to node
 
 Runs the workflow only up to the chosen node (like Run to this node in ComfyUI).
+
+In the target picker, search Subgraph targets by name or by execution path (for example 18:13). Only a single active instance can be targeted. The run includes the node and its upstream dependencies. Other branches are skipped. A missing or ambiguous path stops the run.
 
 **Slots:** Target node \*
 

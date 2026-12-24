@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer)
 // ND UI editor — the right column: the page settings (nothing selected) or the settings of the selected widget(s).
+import { nestedTargets } from "./nested.js";
 import { api } from "../../../scripts/api.js";
 import { app } from "../../../scripts/app.js";
 import { el, icon, popup } from "./widgets/util.js";
@@ -168,7 +169,7 @@ function pageSettings(E, body) {
         b.append(row(tr("Project file type"), textInput({ value: ui.view.save.ext, placeholder: DEFAULT_EXT, onChange: (v) => set(null, (u) => { u.view.save.ext = cleanExt(v); }) }), tr("The extension of the project files of this workflow, letters and digits (2 to 12). Only files of this type can be saved and opened")));
         b.append(row(tr("Space between the buttons of the top panel"), numberInput({ value: ui.view.gap, min: BAR_GAP_MIN, max: BAR_GAP_MAX, int: true, onChange: (v) => set(null, (u) => { u.view.gap = Math.max(BAR_GAP_MIN, Math.min(BAR_GAP_MAX, Math.round(v) || BAR_GAP_DEF)); }) }), tr("Px between the logo, the workflow switcher, the project button and the page tabs, so that a wrong button is not hit by mistake")));
         b.append(row(tr("Strip under the logo and tabs"), segInput([["off", tr("Disable")], ["scroll", tr("While scrolls")], ["always", tr("Always")]], ui.view.strip, (v) => set(null, (u) => { u.view.strip = v; })), tr("A solid strip under the logo and the tabs: never, only while the page scrolls, or always")));
-        b.append(row(tr("Keep the page clear of the logo and tabs"), toggleInput(ui.view.reserve, (v) => set(null, (u) => { u.view.reserve = v; })), tr("When the page scrolls, it starts below the top strip and ends above the bottom one. Off: the page does not move")));
+        b.append(row(tr("Preserve top page margin"), toggleInput(ui.view.reserve, (v) => set(null, (u) => { u.view.reserve = v; })), tr("Keep the original margin below the bar. When off, add only the space needed to prevent overlap.")));
         b.append(row(tr("Dim the logo"), toggleInput(ui.view.logo.dim, (v) => set(null, (u) => { u.view.logo.dim = v; })), tr("The logo fades until the mouse comes near; it never disappears")));
         b.append(row(tr("Esc in the ND UI mode"), segInput([["exit", tr("Leaves the mode")], ["none", tr("Does nothing")]], ui.view.esc, (v) => set(null, (u) => { u.view.esc = v; }))));
         b.append(row(tr("Open in the ND UI mode"), toggleInput(ui.view.startInUi, (v) => set(null, (u) => { u.view.startInUi = v; })), tr("The workflow opens straight in the ND UI mode")));
@@ -489,10 +490,27 @@ function openBindPopup(E, w, s, anchor) {
                         });
                     }
                 }
+                const nested = w.type === "runto" ? nestedTargets(app.rootGraph || app.graph) : null;
+                if (nested?.size) {
+                    const sub = addGroup(el("div", "nde-pgrp", tr("Subgraph targets")));
+                    for (const [node, info] of nested) {
+                        if (info.ambiguous || info.disabled || node.subgraph || !okNode(node)) continue;
+                        if (!node.constructor?.nodeData?.output_node && !node.constructor?.output_node && !node.output_node && !node.outputs?.length) continue;
+                        const r = el("div", "nde-param");
+                        const name = node.title || node.type;
+                        r.title = info.id + " · " + name + " · " + node.type;
+                        r.append(icon("cube", 15), el("span", "nde-pn", name), el("span", "nde-pv", info.id));
+                        addRow(sub, r, r.title, () => {
+                            let entry = E.ui.sources.find(x => findSource(x) === node);
+                            if (!entry) E.change(null, ui => { entry = addSource(ui, node); });
+                            if (entry) E.bindData(w, s.id, entry, s.data);
+                        });
+                    }
+                }
                 const g = addGroup(live && bridges.length ? el("div", "nde-pgrp", tr("Other nodes (a sampler uses the bridge on its model wire)")) : null);
                 for (const entry of E.ui.sources) {
                     const node = findSource(entry);
-                    if (!node || !okNode(node) || (live && isBridgeNode(node))) continue;
+                    if (!node || nested?.has(node) || !okNode(node) || (live && isBridgeNode(node))) continue;
                     const r = el("div", "nde-param");
                     r.append(icon("cube", 15), el("span", "nde-pn", node.title || node.type), el("span", "nde-pv", node.comfyClass || node.type));
                     addRow(g, r, `${node.title || ""} ${node.type || ""} ${node.comfyClass || ""}`, () => E.bindData(w, s.id, entry, s.data));

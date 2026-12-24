@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.4.1-7c5cff" alt="version 1.4.1"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
+<img src="https://img.shields.io/badge/version-1.5.0-7c5cff" alt="version 1.5.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
 </p>
 
 # ComfyUI ND UI Builder
@@ -14,9 +14,13 @@
 
 ![面板](docs/images/zh/02_panel_result.webp)
 
-## 1.4.0 更新
+## 1.5.0 更新
 
-- **在面板中编辑图像布局。** 添加 **输入 → 布局提示词**，绑定到 **ND Layout Prompt**，即可为对象、角色和文字绘制边界框。需要 Neural Dreamer Nodes 1.6.0 或更高版本。 [控件文档](docs/zh/12-neural-dreamer-nodes.md)
+- **ND UI Live Preview** 现在会在工作流加入队列时请求预览帧，即使节点位于屏幕外。
+- **运行到节点** 支持选择子图中的节点。刷新预览时只运行目标节点及其依赖项。
+- **嵌入节点** 支持直接在面板中编辑兼容节点的边界框、样式、调色板和保存选项。
+- **顶栏缩放** 统一调整整个顶栏。顶栏增高时页面内容自动下移。
+- 切换工作流时同步更新面板。音频和视频播放器会随控件大小调整。修复了波形和 Neon 按钮边缘的显示问题。
 
 [更新日志](CHANGELOG.md)
 
@@ -50,7 +54,7 @@
 
 ## 安装
 
-- **Comfy Registry / ComfyUI-Manager：** 搜索 **ComfyUI ND UI Builder**。
+- **Comfy Registry / ComfyUI-Manager：** 请检查 **ComfyUI ND UI Builder** 的可用版本。如果找不到 1.5.0，请从 [GitHub 发布页](https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder/releases/tag/v1.5.0) 安装。在 `custom_nodes` 中只保留一个副本。
 - **手动安装：** 把文件夹放入 `ComfyUI/custom_nodes/`：
   ```
   cd ComfyUI/custom_nodes
@@ -89,4 +93,4 @@ Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer)。其中一个文件（`js/
 
 ## 链接
 
-[YouTube](https://www.youtube.com/@neural_dreamer) · [Patreon](https://www.patreon.com/cw/neural_dreamer) · [Boosty](https://boosty.to/neural_dreamer) · [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes) · [Issues](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-UI-Builder/issues)
+[YouTube](https://www.youtube.com/@neural_dreamer) · [Patreon](https://www.patreon.com/cw/neural_dreamer) · [Boosty](https://boosty.to/neural_dreamer) · [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes) · [Issues](https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder/issues)

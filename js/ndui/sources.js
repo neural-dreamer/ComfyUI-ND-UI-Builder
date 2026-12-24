@@ -32,9 +32,11 @@ export const isUiNode = (n) => (n?.comfyClass || n?.type) === "NDUI";
 const isUsable = (n) => n && !isUiNode(n) && n.graph;
 
 // The index is rebuilt when the graph changes or a lookup fails (at most every 400 ms).
+let indexedRoot;
 let index = { at: 0, ver: -1, byUid: new Map(), byTag: new Map() };
 function graphVersion() { return (app.rootGraph ?? app.graph)?._version ?? 0; }
 function rebuild() {
+    indexedRoot = app.rootGraph ?? app.graph;
     const byUid = new Map(), byTag = new Map();
     for (const n of allNodes()) {
         if (!isUsable(n)) continue;
@@ -52,11 +54,12 @@ export function nodeByTag(tag) {
     return isUsable(n) ? n : null;
 }
 export const srcUidOf = (n) => srcOf(n)?.uid || "";
-export function invalidateSources() { index.at = 0; index.ver = -1; }
+export function invalidateSources() { indexedRoot = null; index.at = 0; index.ver = -1; index.byUid.clear(); index.byTag.clear(); }
 
 // The node of a source ({uid, tag}); null when it is gone.
 export function findSource(src) {
     if (!src) return null;
+    if (indexedRoot !== (app.rootGraph ?? app.graph)) rebuild();
     const hit = index.byUid.get(src.uid);
     if (isUsable(hit) && (srcOf(hit)?.uid === src.uid)) return hit;
     const now = performance.now();

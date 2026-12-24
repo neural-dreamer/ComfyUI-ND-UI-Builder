@@ -4,12 +4,14 @@
 export const TRIM_CSS = `
 .ndk-tvw{width:100%;flex:1 1 auto;min-height:0;overflow:auto;align-self:stretch}
 .ndk-w .ndk-body:has(>.ndk-tvw){justify-content:flex-start}
-.ndk-tv{position:relative;display:flex;flex-direction:column;gap:8px;width:100%;color:var(--ndk-text);font-size:12px}
+.ndk-tv-node{width:100%;height:100%;min-height:0;overflow:auto}
+.ndk-tv{height:100%;min-height:100%;overflow:auto;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:8px;width:100%;color:var(--ndk-text);font-size:12px}
 .ndk-tv.drop::after{content:"";position:absolute;inset:0;border:2px dashed var(--ndk-accent);border-radius:var(--ndk-rl);background:var(--ndk-accent-soft);pointer-events:none;opacity:.7}
-.ndk-tv .ndk-pl{flex:0 0 auto;height:230px}
-.ndk-tv.audio .ndk-pl{height:120px}
-.ndk-tv.compact .ndk-pl{height:170px}
-.ndk-tv.compact.audio .ndk-pl{height:96px}
+.ndk-tv>:not(.ndk-pl){flex-shrink:0}
+.ndk-tv .ndk-pl{flex:1 0 0px;min-height:130px}
+.ndk-tv.audio .ndk-pl{min-height:90px}
+.ndk-tv.compact .ndk-pl{min-height:130px}
+.ndk-tv.compact.audio .ndk-pl{min-height:90px}
 .ndk-tv-body{display:flex;flex-direction:column;gap:8px}
 .ndk-tv-spoiler{display:flex;align-items:center;gap:8px;width:100%;height:32px;padding:0 10px;border:1px solid var(--ndk-field-border);border-radius:var(--ndk-rs);background:var(--ndk-field-bg);color:var(--ndk-muted);cursor:pointer;font:inherit;font-size:12px;text-align:left}
 .ndk-tv-spoiler:hover{color:var(--ndk-accent);border-color:var(--ndk-accent)}

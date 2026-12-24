@@ -3,7 +3,7 @@
 // ND UI — tells ND UI Live Bridge nodes when somebody looks at them.
 // A bridge makes a frame only when the prompt says so (`_meta.ndui_live`): that keeps the sampler fast when no viewer is open.
 // The prompt is marked right before it is sent: api.queuePrompt is wrapped (chain-wise, so other extensions keep their wrappers).
-//   - a bridge is wanted by an enabled live viewer on any page of the active ND UI, or a visible viewer elsewhere;
+//   - a bridge is wanted by an enabled live viewer on any page of the active ND UI, an enabled graph preview even offscreen, or another visible viewer;
 //   - when such a Viewer asks for silence, ComfyUI's own preview is switched off for this run (previewMethod "none").
 import { api } from "../../../scripts/api.js";
 import { resolveSlot } from "./bind.js";
@@ -12,7 +12,7 @@ import { BRIDGE_CLASS, execIdOf, bridgeFor, isBridgeNode, dbg } from "./events.j
 const viewers = new Set();
 let panel = null;
 export function setLivePanel(host) { panel = host; }
-// rec: {el, wants(): boolean, bridge(): node|null, mute(): boolean, sound(): boolean (optional: the clip is played with the sound)}
+// Only graph preview nodes opt into offscreen requests. Panel widgets use their saved bindings above the viewer loop.
 export function registerViewer(rec) { viewers.add(rec); return () => viewers.delete(rec); }
 
 function shown(rec) {
@@ -41,12 +41,16 @@ export function wanted() {
     }
     for (const v of viewers) {
         try {
-            if (!shown(v) || !v.wants()) continue;
+            // The server fixes demand at queue time. Panning later cannot start a missing stream.
+            const visible = shown(v);
+            if (v.graphPreview && panel) continue;
+            if (!visible && !v.graphPreview) continue;
+            if (!v.wants()) continue;
             const n = v.bridge();
             if (!n || !isBridgeNode(n)) continue;
             bridges.add(execIdOf(n));
             audio.add(execIdOf(n));   // the sound is always made; the speaker button only mutes the <video>
-            if (v.mute()) mute = true;
+            if (visible && v.mute()) mute = true;
         } catch {}
     }
     return { bridges, audio, mute };

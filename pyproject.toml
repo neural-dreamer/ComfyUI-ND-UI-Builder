@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-neuraldreamer-ui-builder"
 description = "ComfyUI ND UI Builder — build your own stylish control panel for ComfyUI: bind widgets to parameters of any nodes, lay them out freely, run the whole workflow from a clean full-window interface."
-version = "1.4.2"
+version = "1.5.0"
 license = "AGPL-3.0-only"
 license-files = ["LICENSE", "LICENSES/*.txt", "js/fonts/Inter-LICENSE.txt"]
 authors = [{ name = "Ivan Ovchinnikov (Neural Dreamer)", email = "ivan.kvento@gmail.com" }]
@@ -12,11 +12,11 @@ dependencies = []
 requires-python = ">=3.9"
 
 [project.urls]
-Repository = "https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-UI-Builder"
-Documentation = "https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-UI-Builder#readme"
-"Bug Tracker" = "https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-UI-Builder/issues"
+Repository = "https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder"
+Documentation = "https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder#readme"
+"Bug Tracker" = "https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder/issues"
 
 [tool.comfy]
 PublisherId = "neural-dreamer"
 DisplayName = "ComfyUI ND UI Builder"
-Icon = "https://raw.githubusercontent.com/neural-dreamer/ComfyUI-NeuralDreamer-UI-Builder/main/icon.png"
+Icon = "https://raw.githubusercontent.com/neural-dreamer/ComfyUI-ND-UI-Builder/main/icon.png"

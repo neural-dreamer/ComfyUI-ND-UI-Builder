@@ -49,7 +49,8 @@ export function setupLivePreview(node) {
             node.pos[0]+node.size[0] > r[0] && node.pos[1]+node.size[1] > r[1];
     };
     const eye = () => props().live !== false && props().liveOn !== false;
-    const unregister = registerViewer({ visible, wants: () => eye() && !!bridge(), bridge,
+    const unregister = registerViewer({ graphPreview: true, visible, bridge,
+        wants: () => !dead && !panelOpen && eye(),
         mute: () => props().muteComfy !== false });
     const dimensions = () => html ? [surface.width, surface.height] : node.size;
 

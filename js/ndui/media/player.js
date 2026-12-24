@@ -11,7 +11,7 @@ import { fileUrl, makeDraggable, downloadRef } from "./io.js";
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const WAVE_MAX = 60 * 1024 * 1024;
 const fpsCache = new Map();       // url -> frames per second (measured)
-const peaksCache = new Map();    // url -> Float32Array | null (null: no wave form)
+const peaksCache = new Map();    // bounded, including in-flight decodes
 
 export const fmtTime = (t) => {
     t = Number(t); if (!Number.isFinite(t) || t < 0) t = 0;
@@ -20,8 +20,17 @@ export const fmtTime = (t) => {
 };
 
 export async function loadPeaks(url, bins = 800) {
-    if (peaksCache.has(url)) return peaksCache.get(url);
-    peaksCache.set(url, null);
+    const key = JSON.stringify([url, bins]);
+    if (peaksCache.has(key)) return peaksCache.get(key);
+    const pending = decodePeaks(url, bins);
+    peaksCache.set(key, pending);
+    if (peaksCache.size > 64) peaksCache.delete(peaksCache.keys().next().value);
+    const peaks = await pending;
+    if (!peaks && peaksCache.get(key) === pending) peaksCache.delete(key);
+    return peaks;
+}
+
+async function decodePeaks(url, bins) {
     try {
         const r = await fetch(url);
         if (!r.ok) return null;
@@ -40,7 +49,6 @@ export async function loadPeaks(url, bins = 800) {
             for (const d of chs) for (let i = a0; i < a1; i += Math.max(1, Math.floor(per / 64))) { const v = Math.abs(d[i]); if (v > mx) mx = v; }
             out[b] = mx;
         }
-        peaksCache.set(url, out);
         return out;
     } catch { return null; }
 }
@@ -145,13 +153,14 @@ export function createPlayer(kind, o) {
         const w = canvas.clientWidth, h = canvas.clientHeight;
         if (!w || !h) return;
         const dpr = window.devicePixelRatio || 1;
-        if (canvas.width !== Math.round(w * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
         const g = canvas.getContext("2d");
         g.clearRect(0, 0, canvas.width, canvas.height);
         const cs = getComputedStyle(root);
         const on = cs.getPropertyValue("--ndk-accent").trim() || "#7757fa", off = cs.getPropertyValue("--ndk-faint").trim() || "#6b7280";
         const bw = 3 * dpr, gap = 2 * dpr, n = Math.max(1, Math.floor(canvas.width / (bw + gap)));
         canvas.dataset.bars = peaks ? String(n) : "0";
+        if (!peaks) { g.fillStyle = off; g.fillRect(0, canvas.height / 2, canvas.width, dpr); return; }
         for (let i = 0; i < n; i++) {
             let v = 0.08;
             if (peaks) { const a = Math.floor((i / n) * peaks.length), b = Math.max(a + 1, Math.floor(((i + 1) / n) * peaks.length)); v = 0; for (let k = a; k < b; k++) v = Math.max(v, peaks[k]); v = Math.max(0.04, Math.min(1, v * 1.15)); }
@@ -203,7 +212,7 @@ export function createPlayer(kind, o) {
         e.preventDefault(); e.stopPropagation();
     });
     const ro = typeof ResizeObserver === "function" ? new ResizeObserver(() => { if (canvas) paint(); }) : null;
-    ro?.observe(root);
+    ro?.observe(canvas ?? root);
 
     return {
         el: root, media: m,

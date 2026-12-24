@@ -204,10 +204,11 @@ export function trimView(opts) {
     root.addEventListener("drop", (e) => { root.classList.remove("drop"); const it = readDrop(e.dataTransfer); if (it.length) { e.preventDefault(); e.stopPropagation(); take(it); } });
 
     /* --- player (+ crop overlay for a video) */
-    const player = createPlayer(kind, { props: () => ({ loop: false, muted: false, volume: 1, fit: "contain", wave: false, save: false }), setProp: () => {}, tr: (s) => tr(s) });
+    const player = createPlayer(kind, { props: () => ({ loop: false, muted: false, volume: 1, fit: "contain", wave: true, save: false }), setProp: () => {}, tr: (s) => tr(s) });
     const m = player.media;
     const stage = player.el.querySelector(".stage");
     const msg = el("div", "ndk-tv-note"); msg.style.display = "none";
+    let pictureObserver;
     let pic = null, box = null, aspectSel = null, cropBtn = null;
     const targetRatio = () => { const w = +intWidget(node, "width")?.value, h = +intWidget(node, "height")?.value; return w > 0 && h > 0 ? w / h : null; };
     const ratioOf = () => { const a = st.aspect; if (!a) return null; if (a === "target") return targetRatio(); const [x, y] = a.split(":").map(Number); return x > 0 && y > 0 ? x / y : null; };
@@ -283,7 +284,8 @@ export function trimView(opts) {
             end: () => { const c = st.crop; if (c && (c[2] < 0.03 || c[3] < 0.03)) commit({ crop: null }); },
         });
         pic.addEventListener("dblclick", (e) => { if (cropMode) { e.stopPropagation(); commit({ crop: null }); } });
-        new ResizeObserver(layoutPic).observe(stage);
+        pictureObserver = new ResizeObserver(layoutPic);
+        pictureObserver.observe(stage);
         m.addEventListener("loadedmetadata", layoutPic);
     }
     const bar2 = el("div", "ndk-tv-tools");
@@ -341,7 +343,7 @@ export function trimView(opts) {
         const alive = () => !dead && stripKey === tok;
         if (isV) { if (!(await drawFrames(cv, url, d, alive)) && alive()) { g.fillStyle = "rgba(128,128,128,.25)"; g.fillRect(0, 0, W, H); } }
         else {
-            const pk = await loadPeaks(url, 600);
+            const pk = await loadPeaks(url);
             if (!alive()) return;
             const cs = getComputedStyle(root), col = cs.getPropertyValue("--ndk-faint").trim() || "#8893a5";
             g.fillStyle = col; g.globalAlpha = 0.85;
@@ -354,7 +356,8 @@ export function trimView(opts) {
             g.globalAlpha = 1;
         }
     };
-    new ResizeObserver(() => { buildStrip(); paintStrip(); }).observe(strip);
+    const stripObserver = new ResizeObserver(() => { buildStrip(); paintStrip(); });
+    stripObserver.observe(strip);
 
     /* --- the segment fields */
     const fStart = numField(tr("Start"), { get: () => st.start, set: (v) => commit({ start: r3(clamp(v, 0, Math.max(0, endEff() - 0.01))) }), title: tr("Start of the segment, seconds. Arrows and Shift + wheel change it by 0.01") });
@@ -496,7 +499,7 @@ export function trimView(opts) {
         },
         // the widget changes the options: collapsible, open
         setOptions(o) { if (o.title !== undefined) paintTitle(o.title); const c = !!o.collapsible; if (c !== collapsible || (o.open !== undefined && (o.open === true) !== open)) { collapsible = c; if (o.open !== undefined) open = o.open === true; applyOpen(); } },
-        destroy() { dead = true; player.destroy(); },
+        destroy() { dead = true; pictureObserver?.disconnect(); stripObserver.disconnect(); player.destroy(); },
         player,
     };
 }

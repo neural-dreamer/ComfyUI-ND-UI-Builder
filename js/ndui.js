@@ -6,7 +6,7 @@
 //  - settings: Esc in the mode, start in the mode, the buttons in the action bar.
 import { app } from "../../scripts/app.js";
 import { workflowHost } from "./ndui/host.js";
-import { workflowStore, nodeStore } from "./ndui/store.js";
+import { rootGraph, workflowStore, nodeStore } from "./ndui/store.js";
 import { toggleUiMode, enterUiMode, exitUiMode, isUiMode } from "./ndui/uimode.js";
 import { allNodes, isUiNode, invalidateSources } from "./ndui/sources.js";
 import { LOGO_URI } from "./ndui/logo.js";
@@ -52,11 +52,14 @@ function migrate() {
     return true;
 }
 
+// Retained workflow tabs can be activated without configuring the graph again.
+let activeRoot;
 function afterLoad() {
+    activeRoot = rootGraph();
     invalidateSources();
     migrate();
     const host = workflowHost();
-    host.reload();
+    if (workflowStore.read() !== (host.has ? host.ui : null)) host.reload();
     for (const n of allNodes()) if (isUiNode(n)) n.ndUiApi?.reload?.();
     const never = getSetting(S_START, "panel") === "never";
     if (!never && host.has && host.ui.view.startInUi && !isUiMode()) enterUiMode(host);
@@ -97,10 +100,22 @@ app.registerExtension({
         installLiveMark();
         trackPictures();
         installSwitcherKeys();
+        const followRoot = () => {
+            requestAnimationFrame(followRoot);
+            if (rootGraph() && rootGraph() !== activeRoot) {
+                afterLoad();
+                if (isUiMode() && !workflowHost().has) exitUiMode();
+            }
+        };
+        activeRoot = rootGraph();
+        requestAnimationFrame(followRoot);
         window.ndUi = { embedCheck, switcher: openSwitcher, project: (what = "save") => runProject(workflowHost(), what), debug: (on = true) => { try { on ? localStorage.setItem("ndui-debug", "live") : localStorage.removeItem("ndui-debug"); } catch {} return on ? "ND UI debug is ON: run the workflow and look at the console" : "ND UI debug is off"; }, host: workflowHost, enter: () => enterUiMode(workflowHost()), exit: exitUiMode, toggle: () => toggleUiMode(workflowHost()), isMode: isUiMode };
     },
 
-    async afterConfigureGraph() { afterLoad(); },
+    async afterConfigureGraph(missing, instance, context) {
+        if (!context?.graph || context.graph === rootGraph()) afterLoad();
+    },
+    async afterLoadGraph() { if (rootGraph() !== activeRoot) afterLoad(); },
 
     // the R key (Refresh Node Definitions): ComfyUI has already put the new lists into the widgets of the nodes; forget what the panel read about the files
     async refreshComboInNodes() { refreshModels(); },

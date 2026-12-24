@@ -481,12 +481,24 @@ export function openEditor({ node, ui, tr, lang, onSave, onClose }) {
         ovl.textContent = "";
         ovl.classList.toggle("preview", E.preview);
         // the top panel of the ND UI mode (logo, tabs), as a ghost over the page itself (not inside a spoiler)
+        let top = 0, bottom = 0;
+        stageHost.style.translate = "";
         if (E.ghost !== false && !E.viewScope()) {
             const gl = el("div", "nde-ghost");
             gl.style.cssText = `width:${E.canvas().w * E.zoom}px;height:${E.ui.page.h * E.zoom}px`;
             ovl.append(gl);
-            drawGhost(gl, E.ui, E.page, E.zoom, tr, E);
+            ({ top, bottom } = drawGhost(gl, E.ui, E.page, E.zoom, tr, E));
+            if (!E.preview) {
+                const blank = E.ui.view.reserve ? 0 : E.view.firstWidgetY() * E.zoom;
+                const shift = Math.max(0, top - blank);
+                // Move the canvas and its handles together. Pointer coordinates
+                // are derived from the translated stage bounding rectangle.
+                stageHost.style.translate = "0 " + shift + "px";
+                gl.style.top = -shift + "px";
+            }
         }
+        const factor = E.adaptivePreview() ? E.zoom : 1;
+        E.view.setInsets(E.preview ? top / factor : 0, E.preview ? bottom / factor : 0);
         if (E.preview) return;
         const g = E.grid() * E.zoom;
         if (g >= 7) {
@@ -991,7 +1003,7 @@ export function openEditor({ node, ui, tr, lang, onSave, onClose }) {
 
     /* ---------------------------------------------------------- save and close */
     function save() {
-        onSave?.(normalizeNdUi(E.ui));
+        if (onSave?.(normalizeNdUi(E.ui)) === false) return;
         close();
     }
     function close() {

@@ -7,6 +7,8 @@
 
 ## Video and sound
 
+Resize the input to give the player more room. The audio waveform redraws when the height changes. The trim controls stay available below the player.
+
 - **Video Input** and **Audio Input** load a video or a sound with a player and a trim bar. They need the **ND Load Video** and **ND Load Audio** nodes.
 - **Video Player** and **Audio Player** play results. With the Live Bridge the Video Player also shows frames while the sampler runs.
 

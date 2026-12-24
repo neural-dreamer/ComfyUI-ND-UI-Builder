@@ -8,6 +8,7 @@ export const EXTRA_CSS = `
 .ndk-btn:active{transform:translateY(1px)}
 .ndk-btn:disabled{opacity:.45;cursor:default;pointer-events:none}
 .ndk-btn.primary{border-color:transparent;background:var(--ndk-grad-btn,linear-gradient(180deg,var(--ndk-accent-hi),var(--ndk-accent)));color:var(--ndk-on-accent);box-shadow:var(--ndk-glow),0 1px 2px var(--ndk-shadow)}
+.ndk .ndk-btn.primary,.ndk .ndk-tb-item.run .ndk-btn.primary{background-origin:border-box;background-repeat:no-repeat}
 .ndk-btn.primary:hover{filter:brightness(1.08)}
 .ndk-btn.danger:hover{border-color:var(--ndk-danger);background:color-mix(in srgb,var(--ndk-danger) 18%,transparent);color:var(--ndk-danger)}
 .ndk[data-minimal="1"] .ndk-btn:not(.primary,.ndk-tout-copy),.ndk-w[data-minimal="1"] .ndk-btn:not(.primary,.ndk-tout-copy){background:transparent;border-color:transparent;border-bottom-color:var(--ndk-border-strong);border-radius:0}
@@ -137,7 +138,9 @@ export const EXTRA_CSS = `
 .ndk-um-strip.bottom{bottom:0;border-top:1px solid var(--ndk-border);box-shadow:0 -8px 24px var(--ndk-shadow)}
 .ndk-um-strip.on{opacity:1;pointer-events:auto}
 .ndk-um-tabs{position:absolute;z-index:5;height:34px;border:1px solid var(--ndk-bar-bd,var(--ndk-border-strong));border-radius:var(--ndk-bar-r,99px);background:var(--ndk-bar-bg,rgba(14,16,22,.72));-webkit-backdrop-filter:blur(var(--ndk-bar-blur,10px));backdrop-filter:blur(var(--ndk-bar-blur,10px));display:flex;align-items:center;overflow:hidden}
-.ndk-um-tabs .tabs{display:flex;gap:2px}
+.ndk-strip.ndk-um-tabs .tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.ndk-strip.ndk-um-tabs .tabs[data-align=center]{justify-content:safe center}
+.ndk-strip.ndk-um-tabs .tabs[data-align=right]{justify-content:safe flex-end}
 .ndk-um-tabs .tab{border-radius:var(--ndk-bar-r2,99px)}
 .ndk-um-tabs .tab:not(.on){color:var(--ndk-bar-fg,var(--ndk-muted))}
 .ndk-um-logo{position:absolute;z-index:6;display:flex;align-items:center;gap:var(--ndk-bar-gap,18px);opacity:.7;transition:opacity .2s}

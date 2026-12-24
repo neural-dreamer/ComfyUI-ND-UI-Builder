@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.4.1-7c5cff" alt="version 1.4.1"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
+<img src="https://img.shields.io/badge/version-1.5.0-7c5cff" alt="version 1.5.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
 </p>
 
 # ComfyUI ND UI Builder
@@ -14,9 +14,13 @@
 
 ![Панель](docs/images/ru/02_panel_result.webp)
 
-## Новое в 1.4.0
+## Новое в 1.5.0
 
-- **Редактируйте раскладки изображения из панели.** Добавьте **Ввод → Промпт раскладки** и привяжите его к **ND Layout Prompt**. Рисуйте боксы для объектов, персонажей и надписей. Нужен Neural Dreamer Nodes 1.6.0 или новее. [Документация виджета](docs/ru/12-neural-dreamer-nodes.md)
+- **ND UI Live Preview** теперь запрашивает кадры, даже если при запуске нода находится за пределами экрана.
+- **Выполнить до ноды** теперь позволяет выбрать ноду внутри подграфа. Для обновления превью выполняются выбранная нода и её зависимости.
+- **Встроенная нода** позволяет редактировать области, стиль, палитру и параметры сохранения прямо в панели для поддерживаемых нод.
+- **Масштаб верхней панели** управляет всей панелью. Если ей нужно больше места, страница автоматически сдвигается вниз.
+- При смене воркфлоу обновляется активная панель. Плееры аудио и видео подстраиваются под размер виджета. Исправлено отображение звуковой волны и краёв кнопок Neon.
 
 [История изменений](CHANGELOG.md)
 
@@ -50,7 +54,7 @@
 
 ## Установка
 
-- **Comfy Registry / ComfyUI-Manager:** найдите **ComfyUI ND UI Builder**.
+- **Comfy Registry / ComfyUI-Manager:** Проверьте предлагаемую версию **ComfyUI ND UI Builder**. Если 1.5.0 недоступна, установите её из [релиза на GitHub](https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder/releases/tag/v1.5.0). Оставьте в `custom_nodes` только одну копию.
 - **Вручную:** положите папку в `ComfyUI/custom_nodes/`:
   ```
   cd ComfyUI/custom_nodes
@@ -89,4 +93,4 @@ Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer). Один файл (`js/ndu
 
 ## Ссылки
 
-[YouTube](https://www.youtube.com/@neural_dreamer) · [Patreon](https://www.patreon.com/cw/neural_dreamer) · [Boosty](https://boosty.to/neural_dreamer) · [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes) · [Issues](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-UI-Builder/issues)
+[YouTube](https://www.youtube.com/@neural_dreamer) · [Patreon](https://www.patreon.com/cw/neural_dreamer) · [Boosty](https://boosty.to/neural_dreamer) · [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes) · [Issues](https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder/issues)

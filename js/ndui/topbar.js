@@ -2,6 +2,38 @@
 // Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer)
 // ND UI mode — the pills of the top panel (the logo switch and the project button) and the page tabs that keep clear of them.
 // Used by the mode (uimode.js) and by the ghost of the top panel in the editor (topghost.js): one place for the numbers.
+// Navigation and toolbar items share one scale, independent of page widgets.
+const panelScale = ui => ui.view.toolbar.scale / 100;
+export function scaleControls(ui, logo, save, bar, tools) {
+    const k = panelScale(ui);
+    for (const button of [...logo.children, ...(save?.children ?? [])]) button.style.zoom = String(k);
+    const side = ui.view.toolbar.corner[0];
+    if (tools) {
+        let reserved = 28;
+        if (ui.view.logo.corner[0] === side) reserved += dims.logo + gapOf(ui);
+        if (save && ui.view.save.show && ui.view.save.corner[0] === side) reserved += SAVE_W * k + gapOf(ui);
+        tools.style.maxWidth = `max(0px, calc(100% - ${reserved}px))`;
+        tools.style.overflowX = tools.scrollWidth > tools.clientWidth + 1 ? "auto" : "";
+    }
+    if (!bar.parentElement) return;
+    bar.firstElementChild.style.zoom = String(k);
+    bar.style.height = Math.round(34 * k) + "px";
+    const available = bar.parentElement.clientWidth;
+    const room = occupied(ui);
+    const narrow = available - room.left - room.right < Math.min(320 * k, 440) + 28;
+    if (narrow) {
+        bar.style.left = "14px";
+        bar.style.right = "14px";
+        bar.style.maxWidth = "none";
+        bar.style.transform = "none";
+        bar.style[ui.view.tabs.pos === "top" ? "top" : "bottom"] = Math.ceil(22 + Math.max(34 * k, side === ui.view.tabs.pos[0] ? tools?.offsetHeight || 0 : 0)) + "px";
+    } else if (ui.view.tabs.align === "center" && available - 2 * Math.max(room.left, room.right) < 320 * k) {
+        bar.style.left = 14 + room.left + "px";
+        bar.style.right = 14 + room.right + "px";
+        bar.style.transform = "none";
+        bar.style.maxWidth = "none";
+    }
+}
 export const LOGO_W = 92;   // the width of the logo pill
 export const SAVE_W = 65;   // the width of the project pill (disk + arrow)
 export const UNLOAD_BTN = 34;   // the memory buttons: round, side by side with the gap of the panel
@@ -9,14 +41,14 @@ export const SWITCH_BTN = 34;  // the round switcher button that joins the logo 
 /** the room between the buttons of the panel (a setting of the editor) */
 export const gapOf = (u) => u.view.gap ?? 18;
 /** the width of the logo group: the logo pill and, when several workflows are open, the switcher button after a gap */
-export const logoWidth = (u, switcher) => LOGO_W + (switcher ? gapOf(u) + SWITCH_BTN : 0);
+export const logoWidth = (u, switcher) => LOGO_W * panelScale(u) + (switcher ? gapOf(u) + SWITCH_BTN * panelScale(u) : 0);
 export const dims = { logo: LOGO_W };   // the width of the logo group now (the mode keeps it up to date)
 
 /** the widths of the ComfyUI and Run items of the toolbar as they were last shown (px, on the screen); the mode keeps it up to date */
 export const measured = new Map();
 export function stripHeight(ui, side) {
     const tb = ui.view.toolbar;
-    let height = 62;
+    let height = Math.ceil(28 + Math.max(34, 34 * panelScale(ui)));
     if (tb.corner[0] === side) for (const item of tb.items) {
         if (item.kind !== "title") continue;
         const scale = tb.scale * item.scale / 10000;
@@ -29,7 +61,7 @@ const toolbarItems = (u) => u.view.toolbar.items.filter(item => !isPositionedTit
 export const toolbarOn = (u) => toolbarItems(u).length > 0;
 /** the width of one item of the toolbar on the screen */
 export function itemWidth(u, it) {
-    const k = u.view.toolbar.scale / 100;
+    const k = panelScale(u);
     if (it.kind === "title") return it.width * k * it.scale / 100;
     if (it.kind === "sep") return it.w * k;
     if (it.kind === "comfy") return measured.get(it.id) ?? 34 * k * it.scale / 100;
@@ -49,7 +81,7 @@ export function occupied(u) {
     const gap = gapOf(u);
     const add = (corner, w) => { if ((corner[0] === "t") === tabTop) out[corner[1] === "l" ? "left" : "right"] += w + gap; };
     add(u.view.logo.corner, dims.logo);
-    if (u.view.save.show) add(u.view.save.corner, SAVE_W);
+    if (u.view.save.show) add(u.view.save.corner, SAVE_W * panelScale(u));
     if (toolbarOn(u)) add(u.view.toolbar.corner, toolbarWidth(u));
     return out;
 }
@@ -57,7 +89,7 @@ export function occupied(u) {
 /** the pills that share a corner stand in a row: the logo, then the project button, then the memory buttons */
 function offsetIn(corner, u, upto) {
     let x = 14;
-    const rows = [["logo", u.view.logo.corner, () => dims.logo], ["save", u.view.save.corner, () => (u.view.save.show ? SAVE_W : 0)], ["unload", u.view.toolbar.corner, () => toolbarWidth(u)]];
+    const rows = [["logo", u.view.logo.corner, () => dims.logo], ["save", u.view.save.corner, () => (u.view.save.show ? SAVE_W * panelScale(u) : 0)], ["unload", u.view.toolbar.corner, () => toolbarWidth(u)]];
     for (const [name, c, w] of rows) {
         if (name === upto) break;
         const width = w();
@@ -152,4 +184,21 @@ export function sidesOf(u) {
     const t = u.view.tabs, tabsOn = t.show && u.pages.length > 1;
     const corners = [u.view.logo.corner, ...(u.view.save.show ? [u.view.save.corner] : []), ...(u.view.toolbar.items.length ? [u.view.toolbar.corner] : [])];
     return { top: corners.some((c) => c[0] === "t") || (tabsOn && t.pos === "top"), bottom: corners.some((c) => c[0] === "b") || (tabsOn && t.pos === "bottom") };
+}
+
+// Measure the finished rows, including wrapped tabs and displaced titles.
+// Return distances in the panel's own units even inside the scaled editor.
+export function barInsets(container, ui, nodes, titles) {
+    const box = container.getBoundingClientRect();
+    const k = box.width / container.clientWidth || 1;
+    const edges = { top: 0, bottom: 0 };
+    for (const node of [...nodes, ...titles.children]) {
+        if (!node) continue;
+        const rect = node.getBoundingClientRect();
+        if (!rect.width || !rect.height) continue;
+        const side = node.dataset.pos || node.dataset.corner || ui.view.toolbar.corner;
+        if (side.startsWith("t")) edges.top = Math.max(edges.top, Math.ceil((rect.bottom - box.top) / k) + 8);
+        else edges.bottom = Math.max(edges.bottom, Math.ceil((box.bottom - rect.top) / k) + 8);
+    }
+    return edges;
 }

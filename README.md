@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-<img src="https://img.shields.io/badge/version-1.4.1-7c5cff" alt="version 1.4.1"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
+<img src="https://img.shields.io/badge/version-1.5.0-7c5cff" alt="version 1.5.0"> <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="license AGPL-3.0"></a>
 </p>
 
 # ComfyUI ND UI Builder
@@ -14,9 +14,13 @@ Build your own clean control panel for any ComfyUI workflow. Bind big, friendly 
 
 ![The panel](docs/images/en/02_panel_result.webp)
 
-## New in 1.4.0
+## New in 1.5.0
 
-- **Edit image layouts from the panel.** Add **Inputs → Layout Prompt** and bind it to **ND Layout Prompt**. Draw and label boxes for objects, characters and text. Requires Neural Dreamer Nodes 1.6.0 or newer. [Layout Prompt documentation](docs/en/12-neural-dreamer-nodes.md)
+- **ND UI Live Preview** now requests frames even if the node is offscreen when you queue the workflow.
+- **Run to node** can now target a node inside a subgraph. Refresh a preview using only the selected node and its dependencies.
+- **Node Embed** lets you edit bounding boxes, style, palette and save options directly in the panel for supported nodes.
+- **Top bar scale** now sizes the whole bar. The page moves down when the bar needs more room.
+- Switching workflows updates the active panel. Audio and video inputs resize with their containers. Audio waveforms and Neon button edges render more reliably.
 
 [Changelog](CHANGELOG.md)
 
@@ -50,7 +54,7 @@ The tutorials have **English, Russian and Chinese** audio tracks, the promo has 
 
 ## Install
 
-- **Comfy Registry / ComfyUI-Manager:** search for **ComfyUI ND UI Builder**.
+- **Comfy Registry / ComfyUI-Manager:** Check the version offered for **ComfyUI ND UI Builder**. If 1.5.0 is unavailable, use the [GitHub release](https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder/releases/tag/v1.5.0). Keep only one copy in `custom_nodes`.
 - **Manually:** put the folder into `ComfyUI/custom_nodes/`:
   ```
   cd ComfyUI/custom_nodes
@@ -89,4 +93,4 @@ Copyright (c) 2026 Ivan Ovchinnikov (Neural Dreamer). One file (`js/ndui/textedi
 
 ## Links
 
-[YouTube](https://www.youtube.com/@neural_dreamer) · [Patreon](https://www.patreon.com/cw/neural_dreamer) · [Boosty](https://boosty.to/neural_dreamer) · [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes) · [Issues](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-UI-Builder/issues)
+[YouTube](https://www.youtube.com/@neural_dreamer) · [Patreon](https://www.patreon.com/cw/neural_dreamer) · [Boosty](https://boosty.to/neural_dreamer) · [Neural Dreamer Nodes](https://github.com/neural-dreamer/ComfyUI-NeuralDreamer-Nodes) · [Issues](https://github.com/neural-dreamer/ComfyUI-ND-UI-Builder/issues)
